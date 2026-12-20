@@ -1,0 +1,390 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'models.dart';
+import 'notifications.dart';
+
+/// أيام الأسبوع بالترتيب المصري: السبت أولًا.
+const dayNames = ['السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'];
+const dayShort = ['سبت', 'أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'];
+
+/// بداية كل خانة فراغ (كل خانة ساعتين = جلستين).
+const slotHours = [10, 12, 14, 16, 18, 20];
+const sessionMinutes = 40;
+
+int dayIndex(DateTime d) => (d.weekday + 1) % 7; // السبت = 0
+DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+String hourLabel(int h) {
+  if (h < 12) return '$h ص';
+  if (h == 12) return '12 م';
+  return '${h - 12} م';
+}
+
+String timeLabel(DateTime t) {
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  final m = t.minute.toString().padLeft(2, '0');
+  return '$h:$m ${t.hour < 12 ? 'ص' : 'م'}';
+}
+
+String dayLabel(DateTime t) {
+  final today = dateOnly(DateTime.now());
+  final d = dateOnly(t);
+  final diff = d.difference(today).inDays;
+  if (diff == 0) return 'النهارده';
+  if (diff == 1) return 'بكرة';
+  if (diff == -1) return 'امبارح';
+  return dayNames[dayIndex(t)];
+}
+
+String dateLabel(DateTime t) => '${dayNames[dayIndex(t)]} ${t.day}/${t.month}';
+
+class AppStore extends ChangeNotifier {
+  List<Subject> subjects = defaultSubjects();
+  Set<String> freeSlots = {};
+  bool setupDone = false;
+  List<Session> sessions = [];
+  List<Flashcard> cards = [];
+  List<StudyLog> logs = [];
+  int points = 0;
+  int streak = 0;
+  String? lastStudyDay;
+  int nextId = 1;
+
+  static const _key = 'rakkez_state_v1';
+
+  Subject subject(String id) => subjects.firstWhere((s) => s.id == id);
+  Session? sessionById(int id) {
+    for (final s in sessions) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  // ---------- الحفظ ----------
+
+  Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_key);
+    if (raw != null) {
+      try {
+        final j = jsonDecode(raw) as Map<String, dynamic>;
+        subjects = (j['subjects'] as List).map((e) => Subject.fromJson(e)).toList();
+        freeSlots = Set<String>.from(j['freeSlots'] ?? []);
+        setupDone = j['setupDone'] ?? false;
+        sessions = (j['sessions'] as List? ?? []).map((e) => Session.fromJson(e)).toList();
+        cards = (j['cards'] as List? ?? []).map((e) => Flashcard.fromJson(e)).toList();
+        logs = (j['logs'] as List? ?? []).map((e) => StudyLog.fromJson(e)).toList();
+        points = j['points'] ?? 0;
+        streak = j['streak'] ?? 0;
+        lastStudyDay = j['lastStudyDay'];
+        nextId = j['nextId'] ?? 1;
+      } catch (_) {
+        // لو البيانات بايظة نبدأ من الأول
+      }
+    }
+    _markMissed();
+    _refreshPages();
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _key,
+      jsonEncode({
+        'subjects': subjects.map((s) => s.toJson()).toList(),
+        'freeSlots': freeSlots.toList(),
+        'setupDone': setupDone,
+        'sessions': sessions.map((s) => s.toJson()).toList(),
+        'cards': cards.map((c) => c.toJson()).toList(),
+        'logs': logs.map((l) => l.toJson()).toList(),
+        'points': points,
+        'streak': streak,
+        'lastStudyDay': lastStudyDay,
+        'nextId': nextId,
+      }),
+    );
+  }
+
+  /// بعد أي تغيير: نحسب الصفحات من جديد، نحفظ، نحدث الشاشة والإشعارات.
+  Future<void> _commit() async {
+    _refreshPages();
+    notifyListeners();
+    await _save();
+    await Notif.rescheduleAll(this);
+  }
+
+  Future<void> refreshOnResume() async {
+    final before = sessions.where((s) => s.status == 'missed').length;
+    _markMissed();
+    if (sessions.where((s) => s.status == 'missed').length != before) await _commit();
+  }
+
+  void _markMissed() {
+    final now = DateTime.now();
+    for (final s in sessions) {
+      if (s.status == 'planned' && s.end.isBefore(now)) s.status = 'missed';
+    }
+  }
+
+  // ---------- الجدول ----------
+
+  /// كل مواعيد الجلسات الممكنة في الأيام السبعة الجاية حسب أوقات الفراغ.
+  List<DateTime> _slotTimes() {
+    final now = DateTime.now();
+    final today = dateOnly(now);
+    final times = <DateTime>[];
+    for (int d = 0; d < 7; d++) {
+      final day = today.add(Duration(days: d));
+      final idx = dayIndex(day);
+      for (final h in slotHours) {
+        if (!freeSlots.contains('$idx-$h')) continue;
+        for (final t in [
+          DateTime(day.year, day.month, day.day, h),
+          DateTime(day.year, day.month, day.day, h + 1),
+        ]) {
+          if (t.isAfter(now.add(const Duration(minutes: 2)))) times.add(t);
+        }
+      }
+    }
+    return times;
+  }
+
+  bool examSoon(Subject s) {
+    if (s.examDate == null) return false;
+    final days = dateOnly(s.examDate!).difference(dateOnly(DateTime.now())).inDays;
+    return days >= 0 && days <= 14;
+  }
+
+  double weight(Subject s) => (s.priority + 1) * (examSoon(s) ? 2.0 : 1.0);
+
+  int get plannedThisWeek => sessions.where((s) => s.status == 'planned').length;
+  int get freeSessionCount => _slotTimes().length;
+
+  /// يعمل جدول الأيام السبعة الجاية من الأول.
+  Future<void> generateWeek() async {
+    sessions.removeWhere((s) => s.status == 'planned');
+    final times = _slotTimes();
+    final act = subjects.where((s) => s.active).toList();
+    if (act.isNotEmpty && times.isNotEmpty) {
+      final assigned = {for (final s in act) s.id: 0};
+      String? lastId;
+      for (final t in times) {
+        act.sort((a, b) {
+          final ra = assigned[a.id]! / weight(a);
+          final rb = assigned[b.id]! / weight(b);
+          if ((ra - rb).abs() > 1e-9) return ra.compareTo(rb);
+          // ما نكررش نفس المادة ورا بعض لو فيه بديل
+          if (a.id == lastId) return 1;
+          if (b.id == lastId) return -1;
+          return weight(b).compareTo(weight(a));
+        });
+        final s = act.first;
+        assigned[s.id] = assigned[s.id]! + 1;
+        lastId = s.id;
+        sessions.add(Session(id: nextId++, subjectId: s.id, start: t, minutes: sessionMinutes));
+      }
+      for (final s in act) {
+        _computePace(s, assigned[s.id]!);
+      }
+    }
+    setupDone = true;
+    await _commit();
+  }
+
+  int sessionsPerWeek(String subjectId) =>
+      sessions.where((s) => s.subjectId == subjectId && s.status == 'planned').length;
+
+  /// كام جلسة هتبقى للمادة لحد التاريخ المطلوب.
+  int totalSessionsUntilTarget(Subject s, {int? perWeek, DateTime? target}) {
+    final pw = perWeek ?? sessionsPerWeek(s.id);
+    final t = target ?? s.targetDate;
+    if (pw == 0) return 0;
+    final days = t == null ? 14 : dateOnly(t).difference(dateOnly(DateTime.now())).inDays + 1;
+    return max(1, (pw * max(1, days) / 7).floor());
+  }
+
+  void _computePace(Subject s, int perWeek) {
+    if (!s.hasPlan) {
+      s.pagesPerSession = 0;
+      return;
+    }
+    final total = totalSessionsUntilTarget(s, perWeek: perWeek);
+    s.pagesPerSession = total == 0 ? 0 : (s.remainingPages / total).ceil();
+  }
+
+  /// يوزع الصفحات الباقية على الجلسات الجاية بالترتيب.
+  void _refreshPages() {
+    for (final subj in subjects) {
+      final planned = sessions.where((s) => s.subjectId == subj.id && s.status == 'planned').toList()
+        ..sort((a, b) => a.start.compareTo(b.start));
+      var p = subj.currentPage;
+      for (final s in planned) {
+        if (subj.hasPlan && subj.pagesPerSession > 0 && p <= subj.toPage) {
+          s.fromPage = p;
+          s.toPage = min(p + subj.pagesPerSession - 1, subj.toPage);
+          p = s.toPage + 1;
+        } else {
+          s.fromPage = 0;
+          s.toPage = 0;
+        }
+      }
+    }
+  }
+
+  Session? get nextSession {
+    final now = DateTime.now();
+    final list = sessions.where((s) => s.status == 'planned' && s.end.isAfter(now)).toList()
+      ..sort((a, b) => a.start.compareTo(b.start));
+    return list.isEmpty ? null : list.first;
+  }
+
+  List<DateTime> availableTimes({Session? except}) {
+    final taken = sessions
+        .where((s) => s.status == 'planned' && s != except)
+        .map((s) => s.start.millisecondsSinceEpoch)
+        .toSet();
+    return _slotTimes().where((t) => !taken.contains(t.millisecondsSinceEpoch)).toList();
+  }
+
+  Future<void> setFreeSlots(Set<String> slots) async {
+    freeSlots = slots;
+    await _save();
+    notifyListeners();
+  }
+
+  Future<void> setPriority(Subject s, int p) async {
+    s.priority = p;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setActive(Subject s, bool v) async {
+    s.active = v;
+    notifyListeners();
+    await _save();
+  }
+
+  // ---------- الكتاب والخطة ----------
+
+  Future<void> setBook(Subject s, String path, String name, int pageCount) async {
+    s.pdfPath = path;
+    s.pdfName = name;
+    s.pageCount = pageCount;
+    if (!s.hasPlan) {
+      s.fromPage = 1;
+      s.toPage = pageCount;
+      s.currentPage = 1;
+    }
+    await _commit();
+  }
+
+  Future<void> updatePlan(Subject s, int from, int to, DateTime target) async {
+    s.fromPage = from;
+    s.toPage = to;
+    if (s.currentPage < from || s.currentPage > to + 1) s.currentPage = from;
+    s.targetDate = target;
+    _computePace(s, sessionsPerWeek(s.id));
+    await _commit();
+  }
+
+  Future<void> setExamDate(Subject s, DateTime? d) async {
+    s.examDate = d;
+    await _commit();
+  }
+
+  // ---------- الجلسات ----------
+
+  Future<void> completeSession(Session s, {required bool finishedPages, required int minutesStudied}) async {
+    final subj = subject(s.subjectId);
+    var pages = 0;
+    if (finishedPages && s.hasPages) {
+      pages = s.toPage - s.fromPage + 1;
+      subj.currentPage = s.toPage + 1;
+    }
+    s.status = 'done';
+    logs.add(StudyLog(date: DateTime.now(), subjectId: s.subjectId, minutes: minutesStudied, pages: pages));
+    points += 10 + (finishedPages ? 5 : 0);
+    _touchStreak();
+    await _commit();
+  }
+
+  void _touchStreak() {
+    final today = dateOnly(DateTime.now());
+    final key = today.toIso8601String();
+    if (lastStudyDay == key) return;
+    final yesterday = today.subtract(const Duration(days: 1)).toIso8601String();
+    streak = lastStudyDay == yesterday ? streak + 1 : 1;
+    lastStudyDay = key;
+  }
+
+  int get currentStreak {
+    if (lastStudyDay == null) return 0;
+    final last = DateTime.parse(lastStudyDay!);
+    final gap = dateOnly(DateTime.now()).difference(last).inDays;
+    return gap <= 1 ? streak : 0;
+  }
+
+  Future<void> cancelSession(Session s) async {
+    s.status = 'cancelled';
+    await _commit();
+  }
+
+  Future<void> moveSession(Session s, DateTime t) async {
+    s.start = t;
+    s.status = 'planned';
+    await _commit();
+  }
+
+  // ---------- البطاقات ----------
+
+  Future<void> addCard(String subjectId, String front, String back) async {
+    cards.add(Flashcard(
+      id: '${DateTime.now().microsecondsSinceEpoch}',
+      subjectId: subjectId,
+      front: front,
+      back: back,
+      due: DateTime.now(),
+    ));
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> deleteCard(Flashcard c) async {
+    cards.remove(c);
+    notifyListeners();
+    await _save();
+  }
+
+  List<Flashcard> dueCards([String? subjectId]) {
+    final now = DateTime.now();
+    return cards
+        .where((c) => !c.due.isAfter(now) && (subjectId == null || c.subjectId == subjectId))
+        .toList();
+  }
+
+  /// grade: 0 صعب، 1 متوسط، 2 سهل
+  Future<void> reviewCard(Flashcard c, int grade) async {
+    if (grade == 0) {
+      c.interval = 1;
+    } else if (grade == 1) {
+      c.interval = max(2, c.interval * 2);
+    } else {
+      c.interval = max(4, c.interval * 3);
+    }
+    c.due = dateOnly(DateTime.now()).add(Duration(days: c.interval, hours: 6));
+    points += 1;
+    notifyListeners();
+    await _save();
+  }
+
+  // ---------- الإحصائيات ----------
+
+  List<StudyLog> get weekLogs {
+    final from = dateOnly(DateTime.now()).subtract(const Duration(days: 6));
+    return logs.where((l) => !l.date.isBefore(from)).toList();
+  }
+}
