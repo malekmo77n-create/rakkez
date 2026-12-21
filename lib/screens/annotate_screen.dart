@@ -77,7 +77,13 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
   PdfDocument? doc;
   Uint8List? image;
   double aspect = 0.7;
-  bool pen = true;
+  // تكبير بصباعين: الحجم والإزاحة
+  double zoom = 1;
+  Offset shift = Offset.zero;
+  double _startZoom = 1;
+  Offset _startShift = Offset.zero;
+  Offset _startFocal = Offset.zero;
+  bool _zooming = false;
   int color = colors.first.$1;
   bool eraser = false;
   List<Offset>? current;
@@ -152,7 +158,11 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
   Future<void> _go(int p) async {
     if (p < 1 || (pageCount > 0 && p > pageCount)) return;
     await _save();
-    setState(() => page = p);
+    setState(() {
+      page = p;
+      zoom = 1;
+      shift = Offset.zero;
+    });
     await _render();
   }
 
@@ -215,63 +225,112 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
       ),
       body: image == null
           ? Center(child: error != null ? Text(error!, style: const TextStyle(color: kMuted)) : const CircularProgressIndicator())
-          : InteractiveViewer(
-              panEnabled: !pen,
-              scaleEnabled: !pen,
-              minScale: 1,
-              maxScale: 5,
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: aspect,
-                  child: LayoutBuilder(
-                    builder: (context, cons) {
-                      final size = Size(cons.maxWidth, cons.maxHeight);
-                      Offset norm(Offset o) => Offset(o.dx / size.width, o.dy / size.height);
-                      return GestureDetector(
-                        onPanStart: !pen
-                            ? null
-                            : (d) {
-                                if (eraser) {
-                                  _eraseAt(norm(d.localPosition));
-                                } else {
-                                  setState(() => current = [norm(d.localPosition)]);
-                                }
-                              },
-                        onPanUpdate: !pen
-                            ? null
-                            : (d) {
-                                if (eraser) {
-                                  _eraseAt(norm(d.localPosition));
-                                } else {
-                                  setState(() => current?.add(norm(d.localPosition)));
-                                }
-                              },
-                        onPanEnd: !pen
-                            ? null
-                            : (_) {
-                                final c = current;
-                                if (c != null && c.isNotEmpty) {
-                                  strokes.add(Stroke(color, 0.0035, c));
-                                  dirty = true;
-                                }
-                                setState(() => current = null);
-                                _save();
-                              },
-                        child: Stack(
-                          children: [
-                            Positioned.fill(child: Image.memory(image!, fit: BoxFit.fill, gaplessPlayback: true)),
-                            Positioned.fill(
-                              child: CustomPaint(
-                                painter: _StrokePainter(strokes, current, color),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
+          : LayoutBuilder(
+              builder: (context, cons) {
+                final area = Size(cons.maxWidth, cons.maxHeight);
+                // مقاس الصفحة جوه المساحة المتاحة ومكانها في النص
+                var pw = area.width;
+                var ph = pw / aspect;
+                if (ph > area.height) {
+                  ph = area.height;
+                  pw = ph * aspect;
+                }
+                final origin = Offset((area.width - pw) / 2, (area.height - ph) / 2);
+
+                // من مكان الصباع على الشاشة لنقطة على الصفحة (من 0 لـ 1)
+                Offset toPage(Offset screen) {
+                  final content = (screen - shift) / zoom;
+                  final q = content - origin;
+                  return Offset(q.dx / pw, q.dy / ph);
+                }
+
+                Offset clampShift(Offset o, double z) {
+                  final minX = area.width - area.width * z;
+                  final minY = area.height - area.height * z;
+                  return Offset(o.dx.clamp(minX, 0.0), o.dy.clamp(minY, 0.0));
+                }
+
+                return ClipRect(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onScaleStart: (d) {
+                      _startZoom = zoom;
+                      _startShift = shift;
+                      _startFocal = d.localFocalPoint;
+                      _zooming = d.pointerCount >= 2;
+                      if (_zooming) return;
+                      final n = toPage(d.localFocalPoint);
+                      if (eraser) {
+                        _eraseAt(n);
+                      } else {
+                        setState(() => current = [n]);
+                      }
                     },
+                    onScaleUpdate: (d) {
+                      if (d.pointerCount >= 2) {
+                        // صباعين: تكبير وتحريك، ونلغي أي خط كان بيترسم
+                        if (!_zooming) {
+                          _zooming = true;
+                          _startZoom = zoom;
+                          _startShift = shift;
+                          _startFocal = d.localFocalPoint;
+                        }
+                        final z = (_startZoom * d.scale).clamp(1.0, 5.0);
+                        final contentAtFocal = (_startFocal - _startShift) / _startZoom;
+                        setState(() {
+                          current = null;
+                          zoom = z;
+                          shift = clampShift(d.localFocalPoint - contentAtFocal * z, z);
+                        });
+                        return;
+                      }
+                      if (_zooming) return;
+                      final n = toPage(d.localFocalPoint);
+                      if (eraser) {
+                        _eraseAt(n);
+                      } else {
+                        setState(() => current?.add(n));
+                      }
+                    },
+                    onScaleEnd: (_) {
+                      if (_zooming) {
+                        _zooming = false;
+                        return;
+                      }
+                      final c = current;
+                      if (c != null && c.isNotEmpty) {
+                        strokes.add(Stroke(color, 0.0035, c));
+                        dirty = true;
+                      }
+                      setState(() => current = null);
+                      _save();
+                    },
+                    child: Transform(
+                      transform: Matrix4.identity()
+                        ..translate(shift.dx, shift.dy)
+                        ..scale(zoom, zoom),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            left: origin.dx,
+                            top: origin.dy,
+                            width: pw,
+                            height: ph,
+                            child: Stack(
+                              children: [
+                                Positioned.fill(child: Image.memory(image!, fit: BoxFit.fill, gaplessPlayback: true)),
+                                Positioned.fill(
+                                  child: CustomPaint(painter: _StrokePainter(strokes, current, color)),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
       bottomNavigationBar: SafeArea(
         child: Container(
@@ -292,18 +351,20 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
               ),
               const SizedBox(width: 12),
               IconButton(
-                tooltip: pen ? 'تحريك وتكبير' : 'قلم',
-                onPressed: () => setState(() => pen = !pen),
-                icon: Icon(pen ? Icons.pan_tool_outlined : Icons.edit),
+                tooltip: 'رجّع الحجم الطبيعي',
+                onPressed: zoom == 1
+                    ? null
+                    : () => setState(() {
+                          zoom = 1;
+                          shift = Offset.zero;
+                        }),
+                icon: const Icon(Icons.zoom_out_map),
               ),
               IconButton(
                 tooltip: 'أستيكة',
                 isSelected: eraser,
                 color: eraser ? kDanger : null,
-                onPressed: () => setState(() {
-                  eraser = !eraser;
-                  pen = true;
-                }),
+                onPressed: () => setState(() => eraser = !eraser),
                 icon: const Icon(Icons.auto_fix_normal),
               ),
               const Spacer(),
@@ -315,7 +376,6 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
                     onTap: () => setState(() {
                       color = c;
                       eraser = false;
-                      pen = true;
                     }),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

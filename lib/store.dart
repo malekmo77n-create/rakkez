@@ -256,7 +256,7 @@ class AppStore extends ChangeNotifier {
   void _refreshPages() {
     for (final subj in subjects) {
       final planned = sessions
-          .where((s) => s.subjectId == subj.id && s.status == 'planned' && !s.catchUp)
+          .where((s) => s.subjectId == subj.id && s.status == 'planned' && !s.catchUp && !s.extra)
           .toList()
         ..sort((a, b) => a.start.compareTo(b.start));
 
@@ -292,7 +292,7 @@ class AppStore extends ChangeNotifier {
 
       // جلسات اللحاق ليها صفحاتها لوحدها
       final catchList = sessions
-          .where((s) => s.subjectId == subj.id && s.status == 'planned' && s.catchUp)
+          .where((s) => s.subjectId == subj.id && s.status == 'planned' && s.catchUp && !s.extra)
           .toList()
         ..sort((a, b) => a.start.compareTo(b.start));
       var c = subj.catchCurrent;
@@ -422,6 +422,34 @@ class AppStore extends ChangeNotifier {
     s.catchCurrent = 0;
     s.catchPps = 0;
     await _commit();
+  }
+
+  /// «كمّل مذاكرة»: جلسة صغيرة دلوقتي بالصفحتين اللي بعد كده.
+  /// لو كان بيلحق بيكمّل في المتأخر، غير كده بيكمّل في الصفحات الجديدة.
+  Future<Session?> makeExtraSession(Subject subj, {required bool catchUp, int count = 2}) async {
+    (int, int)? part;
+    if (catchUp && subj.hasCatchUp) {
+      part = _take(subj, subj.catchCurrent, count, subj.catchTo);
+    } else if (subj.hasPlan && subj.currentPage <= subj.toPage) {
+      part = _take(subj, subj.currentPage, count, subj.toPage);
+      catchUp = false;
+    }
+    if (part == null) return null;
+    final s = Session(
+      id: nextId++,
+      subjectId: subj.id,
+      start: DateTime.now(),
+      minutes: 10 * subj.countStudy(part.$1, part.$2),
+      catchUp: catchUp,
+      extra: true,
+      fromPage: part.$1,
+      toPage: part.$2,
+    );
+    sessions.add(s);
+    // الجلسات الجاية هتاخد الصفحات اللي بعد كده لما الجلسة دي تخلص
+    notifyListeners();
+    await _save();
+    return s;
   }
 
   int catchSessionsLeft(Subject s) =>

@@ -75,7 +75,7 @@ class Notif {
     try {
       await plugin.cancelAll();
       final now = DateTime.now();
-      final upcoming = store.sessions.where((s) => s.status == 'planned' && s.start.isAfter(now)).toList()
+      final upcoming = store.sessions.where((s) => s.status == 'planned' && !s.extra && s.start.isAfter(now)).toList()
         ..sort((a, b) => a.start.compareTo(b.start));
       for (final s in upcoming.take(40)) {
         final subj = store.subject(s.subjectId);

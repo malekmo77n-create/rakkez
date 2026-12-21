@@ -178,6 +178,7 @@ class Session {
   int toPage;
   bool review;
   bool catchUp; // جلسة لحاق إضافية
+  bool extra; // «كمّل مذاكرة»: صفحات زيادة بعد ما الجلسة خلصت
 
   Session({
     required this.id,
@@ -189,6 +190,7 @@ class Session {
     this.toPage = 0,
     this.review = false,
     this.catchUp = false,
+    this.extra = false,
   });
 
   DateTime get end => start.add(Duration(minutes: minutes));
@@ -209,6 +211,7 @@ class Session {
         'toPage': toPage,
         'review': review,
         'catchUp': catchUp,
+        'extra': extra,
       };
 
   factory Session.fromJson(Map<String, dynamic> j) => Session(
@@ -221,6 +224,7 @@ class Session {
         toPage: j['toPage'] ?? 0,
         review: j['review'] ?? false,
         catchUp: j['catchUp'] ?? false,
+        extra: j['extra'] ?? false,
       );
 }
 

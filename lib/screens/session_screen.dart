@@ -337,38 +337,62 @@ class _SessionScreenState extends State<SessionScreen> {
     timer?.cancel();
     await store.completeSession(session!, finishedPages: done, minutesStudied: minutesStudied);
     if (!mounted) return;
-    if (!isReview) await _askCards();
+    if (!isReview && !(session?.extra ?? false)) await _askCards();
     if (!mounted) return;
     final caughtUp = isCatch && done && subject.catchTo > 0 && subject.catchCurrent > subject.catchTo;
-    await _breakDialog(done ? (caughtUp ? 65 : 15) : 10,
-        extra: [
-          if (caughtUp) 'برافو! خلصت كل الصفحات المتأخرة، وكسبت 50 نقطة زيادة.',
-          if (done && hasPages && !isReview) 'الصفحات دي هترجعلك في مراجعة سريعة بكرة.',
-        ].join('\n'));
-    if (!mounted) return;
-    var solve = false;
-    if (subject.qPdfPath != null && !isReview) {
-      solve = await showDialog<bool>(
-            context: context,
-            builder: (c) => AlertDialog(
-              title: const Text('تحل أسئلة الدرس ده؟'),
-              content: const Text('هفتحلك كتاب الأسئلة على آخر صفحة كنت وقفت عندها.'),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('بعدين')),
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: () => Navigator.pop(c, true),
-                  child: const Text('يلا'),
-                ),
-              ],
+    final pts = done ? (caughtUp ? 65 : 15) : 10;
+    final notes = [
+      if (caughtUp) 'برافو! خلصت كل الصفحات المتأخرة، وكسبت 50 نقطة زيادة.',
+      if (done && hasPages && !isReview) 'الصفحات دي هترجعلك في مراجعة سريعة بكرة.',
+    ].join('\n');
+    final canMore = done && hasPages && !isReview;
+    final hasQ = subject.qPdfPath != null && !isReview;
+    // إيه اللي بعد كده؟ more = كمّل صفحتين، solve = حل الأسئلة، null = خلاص
+    final next = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (c) => AlertDialog(
+        title: Text('برافو! كسبت $pts نقطة'),
+        content: Text([
+          if (notes.isNotEmpty) notes,
+          canMore ? 'لو لسه عندك طاقة تقدر تكمّل صفحتين كمان، أو خد راحة 5 دقايق.' : 'خد راحة 5 دقايق، اشرب مية وحرّك رجلك.',
+        ].join('\n\n')),
+        actionsOverflowDirection: VerticalDirection.down,
+        actionsOverflowButtonSpacing: 4,
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('خلاص كده')),
+          if (hasQ) TextButton(onPressed: () => Navigator.pop(c, 'solve'), child: const Text('حل الأسئلة')),
+          if (canMore)
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+              onPressed: () => Navigator.pop(c, 'more'),
+              child: const Text('كمّل مذاكرة'),
             ),
-          ) ??
-          false;
-    }
+        ],
+      ),
+    );
     if (!mounted) return;
     final nav = Navigator.of(context);
+    if (next == 'more') {
+      final extra = await store.makeExtraSession(subject, catchUp: isCatch);
+      if (!mounted) return;
+      if (extra == null) {
+        await showDialog(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: const Text('مفيش صفحات تانية'),
+            content: const Text('خلصت كل الصفحات اللي في خطة المادة دي. برافو!'),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
+          ),
+        );
+        if (mounted) nav.pop();
+        return;
+      }
+      nav.pushReplacement(MaterialPageRoute(builder: (_) => SessionScreen(sessionId: extra.id)));
+      return;
+    }
     nav.pop();
-    if (solve) nav.push(MaterialPageRoute(builder: (_) => QuestionsBookScreen(subject: subject)));
+    if (next == 'solve') nav.push(MaterialPageRoute(builder: (_) => QuestionsBookScreen(subject: subject)));
   }
 
   Future<void> _finishReview(bool timeUp) async {
