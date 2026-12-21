@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
 
@@ -61,37 +61,43 @@ class _SubjectScreenState extends State<SubjectScreen> {
   int get from => int.tryParse(fromCtrl.text) ?? 0;
   int get to => int.tryParse(toCtrl.text) ?? 0;
 
+  static const _pdfChannel = MethodChannel('rakkez/pdf');
+
   Future<void> _pickBook() async {
-    // بنستعمل FileType.any لأن بعض الموبايلات بتخفي ملفات الـ PDF لما نفلتر بالامتداد.
-    // اختيار الملف بيتم من شاشة النظام نفسها، فمش محتاج إذن ملفات.
-    FilePickerResult? res;
+    final dir = await getApplicationDocumentsDirectory();
+    final books = Directory('${dir.path}/books');
+    if (!books.existsSync()) books.createSync(recursive: true);
+    final dest = '${books.path}/${s.id}_${DateTime.now().millisecondsSinceEpoch}.pdf';
+
+    Map<String, dynamic>? res;
     try {
-      res = await FilePicker.platform.pickFiles(type: FileType.any);
+      // بيفتح قايمة تطبيقات الملفات (My Files وغيره) ويختار منها الكتاب.
+      res = await _pdfChannel.invokeMapMethod<String, dynamic>('pickPdf', {'dest': dest});
     } catch (e) {
-      _error('مقدرتش أفتح شاشة اختيار الملفات: $e');
+      _error('مقدرتش أفتح اختيار الملفات: $e');
       return;
     }
-    final path = res?.files.single.path;
-    if (path == null) return;
-    if (!path.toLowerCase().endsWith('.pdf') && !(res!.files.single.name.toLowerCase().endsWith('.pdf'))) {
-      _error('الملف ده مش PDF. اختار كتاب بصيغة PDF.');
-      return;
-    }
+    if (res == null) return; // رجع من غير ما يختار
+    final name = (res['name'] as String?) ?? 'الكتاب.pdf';
     setState(() => loading = true);
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final books = Directory('${dir.path}/books');
-      if (!books.existsSync()) books.createSync(recursive: true);
-      final dest = '${books.path}/${s.id}.pdf';
-      await File(path).copy(dest);
       final doc = await PdfDocument.openFile(dest);
       final count = doc.pagesCount;
       await doc.close();
-      await store.setBook(s, dest, res!.files.single.name, count);
+      final old = s.pdfPath;
+      await store.setBook(s, dest, name, count);
+      if (old != null && old != dest) {
+        try {
+          File(old).deleteSync();
+        } catch (_) {}
+      }
       fromCtrl.text = '${s.fromPage}';
       toCtrl.text = '${s.toPage}';
     } catch (e) {
-      _error('مقدرتش أفتح الملف ده. جرب PDF تاني. ($e)');
+      try {
+        File(dest).deleteSync();
+      } catch (_) {}
+      _error('الملف "$name" مش PDF أو بايظ. اختار كتاب بصيغة PDF.');
     }
     if (mounted) setState(() => loading = false);
   }
