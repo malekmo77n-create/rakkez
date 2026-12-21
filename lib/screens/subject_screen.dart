@@ -62,9 +62,21 @@ class _SubjectScreenState extends State<SubjectScreen> {
   int get to => int.tryParse(toCtrl.text) ?? 0;
 
   Future<void> _pickBook() async {
-    final res = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
+    // بنستعمل FileType.any لأن بعض الموبايلات بتخفي ملفات الـ PDF لما نفلتر بالامتداد.
+    // اختيار الملف بيتم من شاشة النظام نفسها، فمش محتاج إذن ملفات.
+    FilePickerResult? res;
+    try {
+      res = await FilePicker.platform.pickFiles(type: FileType.any);
+    } catch (e) {
+      _error('مقدرتش أفتح شاشة اختيار الملفات: $e');
+      return;
+    }
     final path = res?.files.single.path;
     if (path == null) return;
+    if (!path.toLowerCase().endsWith('.pdf') && !(res!.files.single.name.toLowerCase().endsWith('.pdf'))) {
+      _error('الملف ده مش PDF. اختار كتاب بصيغة PDF.');
+      return;
+    }
     setState(() => loading = true);
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -79,11 +91,14 @@ class _SubjectScreenState extends State<SubjectScreen> {
       fromCtrl.text = '${s.fromPage}';
       toCtrl.text = '${s.toPage}';
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مقدرتش أفتح الملف ده. جرب PDF تاني.')));
-      }
+      _error('مقدرتش أفتح الملف ده. جرب PDF تاني. ($e)');
     }
     if (mounted) setState(() => loading = false);
+  }
+
+  void _error(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 6)));
   }
 
   Future<void> _pickDate({required bool exam}) async {
@@ -199,6 +214,42 @@ class _SubjectScreenState extends State<SubjectScreen> {
             ),
             const SizedBox(height: 12),
             Box(
+              onTap: () => _pickDate(exam: true),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  const Icon(Icons.event, color: Color(0xFFC2410C)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('امتحان ${s.name}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        Text(
+                          s.examDate == null
+                              ? 'حدد ميعاده، والتطبيق هيزود وقت المادة قبله بأسبوعين'
+                              : '${dateLabel(s.examDate!)} · فاضل ${dateOnly(s.examDate!).difference(dateOnly(DateTime.now())).inDays} يوم',
+                          style: const TextStyle(fontSize: 13, color: kMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (s.examDate != null)
+                    IconButton(
+                      tooltip: 'امسح الميعاد',
+                      onPressed: () async {
+                        await store.setExamDate(s, null);
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.close, size: 20),
+                    )
+                  else
+                    const Text('حدد', style: TextStyle(color: kPrimary, fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Box(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -252,42 +303,6 @@ class _SubjectScreenState extends State<SubjectScreen> {
                     onPressed: _save,
                     child: const Text('احفظ الخطة'),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Box(
-              onTap: () => _pickDate(exam: true),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                children: [
-                  const Icon(Icons.event, color: Color(0xFFC2410C)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('امتحان ${s.name}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                        Text(
-                          s.examDate == null
-                              ? 'حدد ميعاده، والتطبيق هيزود وقت المادة قبله بأسبوعين'
-                              : '${dateLabel(s.examDate!)} · فاضل ${dateOnly(s.examDate!).difference(dateOnly(DateTime.now())).inDays} يوم',
-                          style: const TextStyle(fontSize: 13, color: kMuted),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (s.examDate != null)
-                    IconButton(
-                      tooltip: 'امسح الميعاد',
-                      onPressed: () async {
-                        await store.setExamDate(s, null);
-                        setState(() {});
-                      },
-                      icon: const Icon(Icons.close, size: 20),
-                    )
-                  else
-                    const Text('حدد', style: TextStyle(color: kPrimary, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),

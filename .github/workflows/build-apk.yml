@@ -24,6 +24,11 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Use a fixed signing key (so updates install over the old app)
+        run: |
+          mkdir -p ~/.android
+          cp signing/debug.keystore ~/.android/debug.keystore
+
       - name: Create Android project files
         run: |
           flutter create . --platforms=android --org com.rakkez --project-name rakkez
@@ -56,7 +61,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: ركّز v1.0.${{ github.run_number }}
+          tag_name: v1.1.${{ github.run_number }}
+          name: ركّز v1.1.${{ github.run_number }}
           body: نزّل ملف app-release.apk وثبّته على الموبايل.
           files: build/app/outputs/flutter-apk/app-release.apk
