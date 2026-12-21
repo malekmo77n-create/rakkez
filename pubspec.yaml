@@ -1,7 +1,7 @@
 name: rakkez
 description: "ركّز - تطبيق تنظيم المذاكرة"
 publish_to: 'none'
-version: 1.14.0+19
+version: 1.15.0+20
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

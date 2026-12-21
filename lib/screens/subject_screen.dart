@@ -15,6 +15,7 @@ import 'class_photos_screen.dart';
 import 'exam_night_screen.dart';
 import 'formulas_screen.dart';
 import 'notebook_screen.dart';
+import 'vocab_screen.dart';
 
 class SubjectScreen extends StatefulWidget {
   final String subjectId;
@@ -651,14 +652,29 @@ class _SubjectScreenState extends State<SubjectScreen> {
                 children: [
                   ListTile(
                     leading: Icon(Icons.functions, color: s.c),
-                    title: const Text('صفحة القوانين', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text(s.formulas.isEmpty ? 'اكتب أو ارسم القوانين المهمة' : '${s.formulas.length} قانون'),
+                    title: Text(formulasTitle(s), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(s.formulas.isEmpty
+                        ? 'اكتبها أو اكتبها بخط إيدك'
+                        : '${s.formulas.length} ${formulaItem(s)}'),
                     trailing: const Icon(Icons.chevron_left),
                     onTap: () async {
                       await Navigator.of(context).push(MaterialPageRoute(builder: (_) => FormulasScreen(subject: s)));
                       if (mounted) setState(() {});
                     },
                   ),
+                  if (vocabColumns(s).isNotEmpty) ...[
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Icon(Icons.translate, color: s.c),
+                      title: Text(vocabTitle(s), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(s.vocab.isEmpty ? 'جدول جاهز تكتب فيه الكلمات' : '${s.vocab.length} كلمة'),
+                      trailing: const Icon(Icons.chevron_left),
+                      onTap: () async {
+                        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => VocabScreen(subject: s)));
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ],
                   const Divider(height: 1),
                   ListTile(
                     leading: Icon(Icons.photo_library_outlined, color: s.c),

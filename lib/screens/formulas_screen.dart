@@ -10,14 +10,15 @@ class FormulasScreen extends StatelessWidget {
   final Subject subject;
   const FormulasScreen({super.key, required this.subject});
 
-  Future<void> _add(BuildContext context) async {
-    final ctrl = TextEditingController();
-    List<dynamic> ink = [];
+  Future<void> _add(BuildContext context, {Map<String, dynamic>? existing}) async {
+    final item = formulaItem(subject);
+    final ctrl = TextEditingController(text: existing?['t'] as String? ?? '');
+    List<dynamic> ink = [...(existing?['ink'] as List? ?? [])];
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, setD) => AlertDialog(
-          title: const Text('قانون جديد'),
+          title: Text(existing == null ? '$item جديدة'.replaceAll('قانون جديدة', 'قانون جديد') : 'عدّل ال$item'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -28,12 +29,12 @@ class FormulasScreen extends StatelessWidget {
                   autofocus: true,
                   minLines: 1,
                   maxLines: 4,
-                  decoration: const InputDecoration(labelText: 'القانون أو اسمه'),
+                  decoration: InputDecoration(labelText: 'ال$item'),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () async {
-                    final r = await DrawPadScreen.open(c, 'ارسم القانون', ink);
+                    final r = await DrawPadScreen.open(c, 'اكتب ال$item بخط إيدك', ink);
                     if (r != null) setD(() => ink = r);
                   },
                   icon: const Icon(Icons.draw_outlined),
@@ -57,30 +58,35 @@ class FormulasScreen extends StatelessWidget {
         ),
       ),
     );
-    if (ok == true) await store.addFormula(subject, ctrl.text.trim(), ink);
+    if (ok != true) return;
+    if (existing == null) {
+      await store.addFormula(subject, ctrl.text.trim(), ink);
+    } else {
+      await store.updateFormula(subject, existing, ctrl.text.trim(), ink);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('قوانين ${subject.name}')),
+      appBar: AppBar(title: Text('${formulasTitle(subject)} · ${subject.name}')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(context),
         icon: const Icon(Icons.add),
-        label: const Text('قانون جديد'),
+        label: Text(formulaItem(subject) == 'قانون' ? 'قانون جديد' : '${formulaItem(subject)} جديدة'),
       ),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
           final list = subject.formulas;
           if (list.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(32),
+                padding: const EdgeInsets.all(32),
                 child: Text(
-                  'اكتب هنا القوانين والمعادلات المهمة (زي قوانين الكهربا)، أو ارسمها بخط إيدك. هتراجعها كلها في دقيقتين قبل الامتحان.',
+                  'اكتب هنا ${formulasTitle(subject)} اللي محتاج تفتكرها، أو اكتبها بخط إيدك. هتراجعها كلها في دقيقتين قبل الامتحان.\nودوس على أي واحدة عشان تعدّلها.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: kMuted, height: 1.6),
+                  style: const TextStyle(color: kMuted, height: 1.6),
                 ),
               ),
             );
@@ -92,6 +98,7 @@ class FormulasScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Box(
+                    onTap: () => _add(context, existing: list[i]),
                     padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,

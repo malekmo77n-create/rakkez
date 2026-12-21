@@ -32,6 +32,8 @@ class Subject {
   List<Map<String, dynamic>> formulas;
   // صور الحصة: كل عنصر {p: مسار الصورة، c: اسم الدرس، d: التاريخ}
   List<Map<String, dynamic>> classPhotos;
+  // جدول الكلمات (عربي: الكلمة/المعنى/المضاد/المفرد والجمع، English: Word/المعنى)
+  List<List<String>> vocab;
 
   Subject({
     required this.id,
@@ -61,7 +63,9 @@ class Subject {
     this.catchPps = 0,
     List<Map<String, dynamic>>? formulas,
     List<Map<String, dynamic>>? classPhotos,
-  })  : formulas = formulas ?? [],
+    List<List<String>>? vocab,
+  })  : vocab = vocab ?? [],
+        formulas = formulas ?? [],
         classPhotos = classPhotos ?? [],
         hardPages = hardPages ?? {},
         notes = notes ?? {},
@@ -139,6 +143,7 @@ class Subject {
         'catchPps': catchPps,
         'formulas': formulas,
         'classPhotos': classPhotos,
+        'vocab': vocab,
       };
 
   factory Subject.fromJson(Map<String, dynamic> j) => Subject(
@@ -169,8 +174,32 @@ class Subject {
         catchPps: j['catchPps'] ?? 0,
         formulas: (j['formulas'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
         classPhotos: (j['classPhotos'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+        vocab: (j['vocab'] as List? ?? []).map((r) => (r as List).map((c) => '$c').toList()).toList(),
       );
 }
+
+/// اسم صفحة «القوانين» حسب المادة، واسم العنصر الواحد فيها.
+String formulasTitle(Subject s) => switch (s.id) {
+      'sc' || 'ma' => 'القوانين',
+      'so' => 'التواريخ والمعلومات المهمة',
+      'en' => 'القواعد (Grammar)',
+      _ => 'القواعد',
+    };
+
+String formulaItem(Subject s) => switch (s.id) {
+      'sc' || 'ma' => 'قانون',
+      'so' => 'معلومة',
+      _ => 'قاعدة',
+    };
+
+/// أعمدة جدول الكلمات للمادة (فاضي = المادة مالهاش جدول).
+List<String> vocabColumns(Subject s) => switch (s.id) {
+      'ar' => const ['الكلمة', 'المعنى', 'المضاد', 'المفرد / الجمع'],
+      'en' => const ['Word', 'المعنى'],
+      _ => const [],
+    };
+
+String vocabTitle(Subject s) => s.id == 'en' ? 'الكلمات الصعبة (Vocabulary)' : 'المعاني والمضاد';
 
 List<Subject> defaultSubjects() => [
       Subject(id: 'ar', name: 'عربي', color: 0xFF2E7D5B),

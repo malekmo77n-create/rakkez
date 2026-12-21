@@ -9,6 +9,7 @@ import 'cards_screen.dart';
 import 'formulas_screen.dart';
 import 'mistakes_box.dart';
 import 'notebook_screen.dart';
+import 'vocab_screen.dart';
 
 /// وضع ليلة الامتحان: خطة جاهزة فيها الصعب بس.
 class ExamNightScreen extends StatefulWidget {
@@ -92,8 +93,8 @@ class _ExamNightScreenState extends State<ExamNightScreen> {
               const SizedBox(height: 12),
               _step(
                 0,
-                'القوانين',
-                s.formulas.isEmpty ? 'لسه ما كتبتش قوانين للمادة دي' : '${s.formulas.length} قانون، في دقيقتين',
+                formulasTitle(s),
+                s.formulas.isEmpty ? 'لسه ما كتبتش حاجة هنا للمادة دي' : '${s.formulas.length} ${formulaItem(s)}، في دقيقتين',
                 Icons.functions,
                 () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FormulasScreen(subject: s))),
               ),
@@ -124,6 +125,14 @@ class _ExamNightScreenState extends State<ExamNightScreen> {
                 Icons.sticky_note_2,
                 () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => NotebookScreen(subjectId: s.id))),
               ),
+              if (vocabColumns(s).isNotEmpty && s.vocab.isNotEmpty)
+                _step(
+                  5,
+                  vocabTitle(s),
+                  '${s.vocab.length} كلمة، اختبر نفسك فيهم',
+                  Icons.translate,
+                  () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VocabScreen(subject: s))),
+                ),
               _step(4, 'غلطاتي في كتاب الأسئلة', 'الصفحات اللي علّمت فيها بالأحمر، تحت', Icons.close_rounded, null),
               MistakesBox(subject: s),
               const SizedBox(height: 12),

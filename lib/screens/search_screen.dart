@@ -7,6 +7,7 @@ import '../models.dart';
 import '../theme.dart';
 import 'book_screen.dart';
 import 'cards_screen.dart';
+import 'vocab_screen.dart';
 
 /// بيشيل التشكيل ويوحّد الحروف (أ إ آ → ا، ة → ه، ى → ي) عشان البحث يلاقي الكلمة مهما اتكتبت.
 String normalizeAr(String s) {
@@ -38,6 +39,12 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final cards = q.isEmpty ? <Flashcard>[] : store.cards.where((c) => _has(c.front) || _has(c.back)).toList();
+    final words = <(Subject, List<String>)>[
+      if (q.isNotEmpty)
+        for (final s in store.subjects)
+          for (final r in s.vocab)
+            if (r.any(_has)) (s, r),
+    ];
     final notes = <(Subject, int, String)>[
       if (q.isNotEmpty)
         for (final s in store.subjects)
@@ -53,7 +60,7 @@ class _SearchScreenState extends State<SearchScreen> {
           textInputAction: TextInputAction.search,
           onChanged: (v) => setState(() => q = normalizeAr(v.trim())),
           decoration: InputDecoration(
-            hintText: 'دوّر في البطاقات والملاحظات...',
+            hintText: 'دوّر في البطاقات والملاحظات والكلمات...',
             filled: false,
             border: InputBorder.none,
             suffixIcon: q.isEmpty
@@ -80,7 +87,7 @@ class _SearchScreenState extends State<SearchScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                if (cards.isEmpty && notes.isEmpty)
+                if (cards.isEmpty && notes.isEmpty && words.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(32),
                     child: Text('مفيش نتايج', textAlign: TextAlign.center, style: TextStyle(color: kMuted)),
@@ -102,6 +109,32 @@ class _SearchScreenState extends State<SearchScreen> {
                             if (c.front.isNotEmpty) Text(c.front, style: const TextStyle(fontWeight: FontWeight.w800)),
                             if (c.back.isNotEmpty)
                               Text(c.back, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kMuted)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                ],
+                if (words.isNotEmpty) ...[
+                  Text('الكلمات (${words.length})', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  for (final (s, r) in words)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Box(
+                        padding: const EdgeInsets.all(14),
+                        onTap: () => Navigator.of(context)
+                            .push(MaterialPageRoute(builder: (_) => VocabScreen(subject: s))),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(s.name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.c)),
+                            Text(
+                              [
+                                for (var i = 0; i < r.length; i++)
+                                  if (r[i].isNotEmpty) '${vocabColumns(s).length > i ? vocabColumns(s)[i] : ''}: ${r[i]}',
+                              ].join('  ·  '),
+                            ),
                           ],
                         ),
                       ),

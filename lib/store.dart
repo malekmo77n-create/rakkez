@@ -629,6 +629,29 @@ class AppStore extends ChangeNotifier {
     await _save();
   }
 
+  Future<void> updateFormula(Subject s, Map<String, dynamic> f, String text, List<dynamic> ink) async {
+    f['t'] = text;
+    f['ink'] = ink;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> saveVocabRow(Subject s, int? index, List<String> row) async {
+    if (index == null) {
+      s.vocab.add(row);
+    } else {
+      s.vocab[index] = row;
+    }
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> deleteVocabRow(Subject s, int index) async {
+    s.vocab.removeAt(index);
+    notifyListeners();
+    await _save();
+  }
+
   Future<void> deleteFormula(Subject s, Map<String, dynamic> f) async {
     s.formulas.remove(f);
     notifyListeners();
