@@ -117,9 +117,16 @@ class _SessionScreenState extends State<SessionScreen> {
     return '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
+  bool get isCatch => session?.catchUp ?? false;
+
   String get pagesText {
     if (!hasPages) return 'مذاكرة ومراجعة حرة';
-    return '${isReview ? 'مراجعة ' : ''}صفحة $fromPage لـ $toPage';
+    return '${isReview ? 'مراجعة ' : isCatch ? 'لحاق: ' : ''}صفحة $fromPage لـ $toPage';
+  }
+
+  void _openQuestions() {
+    if (subject.qPdfPath == null) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuestionsBookScreen(subject: subject)));
   }
 
   int get minutesStudied {
@@ -286,9 +293,36 @@ class _SessionScreenState extends State<SessionScreen> {
     if (!mounted) return;
     if (!isReview) await _askCards();
     if (!mounted) return;
-    await _breakDialog(done ? 15 : 10,
-        extra: done && hasPages && !isReview ? 'الصفحات دي هترجعلك في مراجعة سريعة بكرة.' : null);
-    if (mounted) Navigator.of(context).pop();
+    final caughtUp = isCatch && done && subject.catchTo > 0 && subject.catchCurrent > subject.catchTo;
+    await _breakDialog(done ? (caughtUp ? 65 : 15) : 10,
+        extra: [
+          if (caughtUp) 'برافو! خلصت كل الصفحات المتأخرة، وكسبت 50 نقطة زيادة.',
+          if (done && hasPages && !isReview) 'الصفحات دي هترجعلك في مراجعة سريعة بكرة.',
+        ].join('\n'));
+    if (!mounted) return;
+    var solve = false;
+    if (subject.qPdfPath != null && !isReview) {
+      solve = await showDialog<bool>(
+            context: context,
+            builder: (c) => AlertDialog(
+              title: const Text('تحل أسئلة الدرس ده؟'),
+              content: const Text('هفتحلك كتاب الأسئلة على آخر صفحة كنت وقفت عندها.'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('بعدين')),
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                  onPressed: () => Navigator.pop(c, true),
+                  child: const Text('يلا'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+    }
+    if (!mounted) return;
+    final nav = Navigator.of(context);
+    nav.pop();
+    if (solve) nav.push(MaterialPageRoute(builder: (_) => QuestionsBookScreen(subject: subject)));
   }
 
   Future<void> _finishReview(bool timeUp) async {
@@ -336,7 +370,7 @@ class _SessionScreenState extends State<SessionScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('خد راحة 5 دقايق'),
-        content: Text('كسبت $pts نقطة. قوم اشرب مية وحرّك رجلك شوية.${extra != null ? '\n\n$extra' : ''}'),
+        content: Text('كسبت $pts نقطة. قوم اشرب مية وحرّك رجلك شوية.${extra != null && extra.isNotEmpty ? '\n\n$extra' : ''}'),
         actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
       ),
     );
@@ -406,11 +440,21 @@ class _SessionScreenState extends State<SessionScreen> {
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(isReview ? 'مراجعة ${subject.name}' : subject.name),
+              Text(isReview
+                  ? 'مراجعة ${subject.name}'
+                  : isCatch
+                      ? 'لحاق ${subject.name}'
+                      : subject.name),
               Text(pagesText, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
             ],
           ),
           actions: [
+            if (subject.qPdfPath != null)
+              IconButton(
+                tooltip: 'كتاب الأسئلة',
+                onPressed: _openQuestions,
+                icon: const Icon(Icons.assignment_outlined),
+              ),
             if (store.ttsEnabled && reader != null)
               ValueListenableBuilder<bool>(
                 valueListenable: reader!.loading,
@@ -469,7 +513,7 @@ class _SessionScreenState extends State<SessionScreen> {
                   ),
                   _tool(
                     icon: subject.skipPages.contains(page) ? Icons.quiz : Icons.quiz_outlined,
-                    label: 'أسئلة',
+                    label: 'تخطّي',
                     color: subject.skipPages.contains(page) ? kPrimary : kMuted,
                     onTap: _toggleSkip,
                   ),

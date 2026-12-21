@@ -18,6 +18,16 @@ class Subject {
   Set<int> hardPages;
   Map<int, String> notes;
   Set<int> skipPages; // صفحات أسئلة وتمارين مش بتدخل في المذاكرة
+  // كتاب الأسئلة (ملف منفصل بيتحل منه، مش داخل في الجدول)
+  String? qPdfPath;
+  String? qPdfName;
+  int qPageCount;
+  int qLastPage;
+  // وضع اللحاق: صفحات متأخرة ليها جلسات إضافية
+  int catchFrom;
+  int catchTo;
+  int catchCurrent;
+  int catchPps;
 
   Subject({
     required this.id,
@@ -37,11 +47,23 @@ class Subject {
     Set<int>? hardPages,
     Map<int, String>? notes,
     Set<int>? skipPages,
+    this.qPdfPath,
+    this.qPdfName,
+    this.qPageCount = 0,
+    this.qLastPage = 1,
+    this.catchFrom = 0,
+    this.catchTo = 0,
+    this.catchCurrent = 0,
+    this.catchPps = 0,
   })  : hardPages = hardPages ?? {},
         notes = notes ?? {},
         skipPages = skipPages ?? {};
 
   bool isStudyPage(int p) => !skipPages.contains(p);
+
+  bool get hasCatchUp => catchTo > 0 && catchCurrent <= catchTo && catchPps > 0;
+  int get catchRemaining => hasCatchUp ? countStudy(catchCurrent, catchTo) : 0;
+  int get catchTotal => catchTo > 0 ? countStudy(catchFrom, catchTo) : 0;
 
   /// عدد صفحات المذاكرة (من غير صفحات الأسئلة) من a لـ b.
   int countStudy(int a, int b) {
@@ -99,6 +121,14 @@ class Subject {
         'hardPages': hardPages.toList(),
         'notes': notes.map((k, v) => MapEntry('$k', v)),
         'skipPages': skipPages.toList(),
+        'qPdfPath': qPdfPath,
+        'qPdfName': qPdfName,
+        'qPageCount': qPageCount,
+        'qLastPage': qLastPage,
+        'catchFrom': catchFrom,
+        'catchTo': catchTo,
+        'catchCurrent': catchCurrent,
+        'catchPps': catchPps,
       };
 
   factory Subject.fromJson(Map<String, dynamic> j) => Subject(
@@ -119,6 +149,14 @@ class Subject {
         hardPages: Set<int>.from((j['hardPages'] as List? ?? []).map((e) => e as int)),
         notes: (j['notes'] as Map? ?? {}).map((k, v) => MapEntry(int.parse('$k'), '$v')),
         skipPages: Set<int>.from((j['skipPages'] as List? ?? []).map((e) => e as int)),
+        qPdfPath: j['qPdfPath'],
+        qPdfName: j['qPdfName'],
+        qPageCount: j['qPageCount'] ?? 0,
+        qLastPage: j['qLastPage'] ?? 1,
+        catchFrom: j['catchFrom'] ?? 0,
+        catchTo: j['catchTo'] ?? 0,
+        catchCurrent: j['catchCurrent'] ?? 0,
+        catchPps: j['catchPps'] ?? 0,
       );
 }
 
@@ -139,6 +177,7 @@ class Session {
   int fromPage;
   int toPage;
   bool review;
+  bool catchUp; // جلسة لحاق إضافية
 
   Session({
     required this.id,
@@ -149,12 +188,14 @@ class Session {
     this.fromPage = 0,
     this.toPage = 0,
     this.review = false,
+    this.catchUp = false,
   });
 
   DateTime get end => start.add(Duration(minutes: minutes));
   bool get hasPages => fromPage > 0 && toPage >= fromPage;
   String get pagesText {
-    if (!hasPages) return 'مذاكرة ومراجعة حرة';
+    if (!hasPages) return catchUp ? 'لحاق' : 'مذاكرة ومراجعة حرة';
+    if (catchUp) return 'لحاق: صفحة $fromPage لـ $toPage';
     return review ? 'مراجعة صفحة $fromPage لـ $toPage' : 'صفحة $fromPage لـ $toPage';
   }
 
@@ -167,6 +208,7 @@ class Session {
         'fromPage': fromPage,
         'toPage': toPage,
         'review': review,
+        'catchUp': catchUp,
       };
 
   factory Session.fromJson(Map<String, dynamic> j) => Session(
@@ -178,6 +220,7 @@ class Session {
         fromPage: j['fromPage'] ?? 0,
         toPage: j['toPage'] ?? 0,
         review: j['review'] ?? false,
+        catchUp: j['catchUp'] ?? false,
       );
 }
 

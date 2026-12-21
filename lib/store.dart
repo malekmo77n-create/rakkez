@@ -181,7 +181,7 @@ class AppStore extends ChangeNotifier {
 
   /// يعمل جدول الأيام السبعة الجاية من الأول.
   Future<void> generateWeek() async {
-    sessions.removeWhere((s) => s.status == 'planned');
+    sessions.removeWhere((s) => s.status == 'planned' && !s.catchUp);
     final times = _slotTimes();
     final act = subjects.where((s) => s.active).toList();
     if (act.isNotEmpty && times.isNotEmpty) {
@@ -211,7 +211,7 @@ class AppStore extends ChangeNotifier {
   }
 
   int sessionsPerWeek(String subjectId) =>
-      sessions.where((s) => s.subjectId == subjectId && s.status == 'planned').length;
+      sessions.where((s) => s.subjectId == subjectId && s.status == 'planned' && !s.catchUp).length;
 
   /// كام جلسة هتبقى للمادة لحد التاريخ المطلوب.
   int totalSessionsUntilTarget(Subject s, {int? perWeek, DateTime? target}) {
@@ -232,29 +232,33 @@ class AppStore extends ChangeNotifier {
   }
 
   /// يوزع الصفحات الباقية على الجلسات الجاية بالترتيب.
+  /// بيتخطى صفحات الأسئلة، وبيرجع (أول صفحة، آخر صفحة) لعدد n صفحة مذاكرة.
+  (int, int)? _take(Subject subj, int start, int n, int limit) {
+    var q = start;
+    while (q <= limit && !subj.isStudyPage(q)) {
+      q++;
+    }
+    if (q > limit) return null;
+    final first = q;
+    var last = q;
+    var got = 0;
+    while (q <= limit && got < n) {
+      if (subj.isStudyPage(q)) {
+        got++;
+        last = q;
+      }
+      q++;
+    }
+    return (first, last);
+  }
+
+  /// يوزع الصفحات الباقية على الجلسات الجاية بالترتيب.
   void _refreshPages() {
     for (final subj in subjects) {
-      final planned = sessions.where((s) => s.subjectId == subj.id && s.status == 'planned').toList()
+      final planned = sessions
+          .where((s) => s.subjectId == subj.id && s.status == 'planned' && !s.catchUp)
+          .toList()
         ..sort((a, b) => a.start.compareTo(b.start));
-      // بيتخطى صفحات الأسئلة، وبيرجع (أول صفحة، آخر صفحة) لعدد n صفحة مذاكرة
-      (int, int)? take(int start, int n, int limit) {
-        var q = start;
-        while (q <= limit && !subj.isStudyPage(q)) {
-          q++;
-        }
-        if (q > limit) return null;
-        final first = q;
-        var last = q;
-        var got = 0;
-        while (q <= limit && got < n) {
-          if (subj.isStudyPage(q)) {
-            got++;
-            last = q;
-          }
-          q++;
-        }
-        return (first, last);
-      }
 
       var p = subj.currentPage;
       // لما الصفحات الجديدة تخلص، الجلسات الباقية بتبقى مراجعة شاملة للي اتذاكر
@@ -263,11 +267,11 @@ class AppStore extends ChangeNotifier {
       var r = subj.fromPage;
       for (final s in planned) {
         final fresh = subj.hasPlan && subj.pagesPerSession > 0 && p <= subj.toPage
-            ? take(p, subj.pagesPerSession, subj.toPage)
+            ? _take(subj, p, subj.pagesPerSession, subj.toPage)
             : null;
         (int, int)? rev;
         if (fresh == null && subj.hasPlan && studiedTo >= subj.fromPage) {
-          rev = take(r, chunk, studiedTo) ?? take(subj.fromPage, chunk, studiedTo);
+          rev = _take(subj, r, chunk, studiedTo) ?? _take(subj, subj.fromPage, chunk, studiedTo);
         }
         if (fresh != null) {
           s.fromPage = fresh.$1;
@@ -284,6 +288,25 @@ class AppStore extends ChangeNotifier {
           s.toPage = 0;
           s.review = false;
         }
+      }
+
+      // جلسات اللحاق ليها صفحاتها لوحدها
+      final catchList = sessions
+          .where((s) => s.subjectId == subj.id && s.status == 'planned' && s.catchUp)
+          .toList()
+        ..sort((a, b) => a.start.compareTo(b.start));
+      var c = subj.catchCurrent;
+      for (final s in catchList) {
+        final part = subj.hasCatchUp && c <= subj.catchTo ? _take(subj, c, subj.catchPps, subj.catchTo) : null;
+        if (part != null) {
+          s.fromPage = part.$1;
+          s.toPage = part.$2;
+          c = part.$2 + 1;
+        } else {
+          s.fromPage = 0;
+          s.toPage = 0;
+        }
+        s.review = false;
       }
     }
   }
@@ -349,13 +372,83 @@ class AppStore extends ChangeNotifier {
     await _commit();
   }
 
+  // ---------- كتاب الأسئلة ----------
+
+  Future<void> setQBook(Subject s, String path, String name, int count) async {
+    s.qPdfPath = path;
+    s.qPdfName = name;
+    s.qPageCount = count;
+    s.qLastPage = 1;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setQPage(Subject s, int page) async {
+    s.qLastPage = page;
+    await _save();
+  }
+
+  // ---------- وضع اللحاق ----------
+
+  /// بيعمل جلسات إضافية للصفحات المتأخرة في المواعيد اللي اختارها، لمدة كام يوم.
+  Future<int> startCatchUp(Subject s, int from, int to, int days, List<int> hours) async {
+    sessions.removeWhere((x) => x.subjectId == s.id && x.catchUp && x.status == 'planned');
+    final now = DateTime.now();
+    final today = dateOnly(now);
+    final times = <DateTime>[];
+    for (int d = 0; d < days; d++) {
+      final day = today.add(Duration(days: d));
+      for (final h in hours) {
+        final t = DateTime(day.year, day.month, day.day, h);
+        if (t.isAfter(now.add(const Duration(minutes: 2)))) times.add(t);
+      }
+    }
+    s.catchFrom = from;
+    s.catchTo = to;
+    s.catchCurrent = from;
+    final pages = s.countStudy(from, to);
+    s.catchPps = times.isEmpty ? 0 : (pages / times.length).ceil();
+    for (final t in times) {
+      sessions.add(Session(id: nextId++, subjectId: s.id, start: t, minutes: sessionMinutes, catchUp: true));
+    }
+    await _commit();
+    return times.length;
+  }
+
+  Future<void> stopCatchUp(Subject s) async {
+    sessions.removeWhere((x) => x.subjectId == s.id && x.catchUp && x.status == 'planned');
+    s.catchFrom = 0;
+    s.catchTo = 0;
+    s.catchCurrent = 0;
+    s.catchPps = 0;
+    await _commit();
+  }
+
+  int catchSessionsLeft(Subject s) =>
+      sessions.where((x) => x.subjectId == s.id && x.catchUp && x.status == 'planned').length;
+
   // ---------- الجلسات ----------
 
   Future<void> completeSession(Session s, {required bool finishedPages, required int minutesStudied}) async {
     final subj = subject(s.subjectId);
     var pages = 0;
-    if (finishedPages && s.hasPages && !s.review) {
-      pages = s.toPage - s.fromPage + 1;
+    if (finishedPages && s.hasPages && s.catchUp) {
+      pages = subj.countStudy(s.fromPage, s.toPage);
+      subj.catchCurrent = s.toPage + 1;
+      reviews.add(ReviewItem(
+        id: '${DateTime.now().microsecondsSinceEpoch}',
+        subjectId: s.subjectId,
+        fromPage: s.fromPage,
+        toPage: s.toPage,
+        due: dateOnly(DateTime.now()).add(const Duration(days: 1)),
+      ));
+      if (subj.catchCurrent > subj.catchTo) {
+        // خلص المتأخر! نشيل جلسات اللحاق الباقية
+        sessions.removeWhere((x) => x.subjectId == subj.id && x.catchUp && x.status == 'planned');
+        points += 50;
+      }
+    } else if (finishedPages && s.hasPages && !s.review) {
+      pages = subj.countStudy(s.fromPage, s.toPage);
       subj.currentPage = s.toPage + 1;
       reviews.add(ReviewItem(
         id: '${DateTime.now().microsecondsSinceEpoch}',
