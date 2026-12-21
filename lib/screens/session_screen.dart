@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pdfx/pdfx.dart';
 
 import '../main.dart';
@@ -36,6 +37,10 @@ class _SessionScreenState extends State<SessionScreen> {
   PdfControllerPinch? pdf;
   PageReader? reader;
   bool speaking = false;
+
+  /// وضع القراية: يخفي كل حاجة حوالين الكتاب. null = تلقائي (بيشتغل لما الموبايل يتقلب بالعرض).
+  bool? focusChoice;
+  bool? _lastFull;
 
   static const chunkSize = 2;
   int chunk = 0;
@@ -97,6 +102,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   @override
   void dispose() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     timer?.cancel();
     reader?.dispose();
     pdf?.dispose();
@@ -428,13 +434,24 @@ class _SessionScreenState extends State<SessionScreen> {
     final page = currentPage;
     final hard = subject.hardPages.contains(page);
     final noted = subject.notes.containsKey(page);
+    final landscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final full = focusChoice ?? landscape;
+    if (_lastFull != full) {
+      _lastFull = full;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        SystemChrome.setEnabledSystemUIMode(full ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
+      });
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _finish();
       },
       child: Scaffold(
-        appBar: AppBar(
+        backgroundColor: full ? Colors.white : null,
+        appBar: full
+            ? null
+            : AppBar(
           backgroundColor: subject.c,
           foregroundColor: Colors.white,
           titleTextStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
@@ -455,6 +472,12 @@ class _SessionScreenState extends State<SessionScreen> {
                 tooltip: 'كتاب الأسئلة',
                 onPressed: _openQuestions,
                 icon: const Icon(Icons.assignment_outlined),
+              ),
+            if (c != null)
+              IconButton(
+                tooltip: 'وضع القراية',
+                onPressed: () => setState(() => focusChoice = true),
+                icon: const Icon(Icons.fullscreen),
               ),
             if (store.ttsEnabled && reader != null)
               ValueListenableBuilder<bool>(
@@ -479,11 +502,14 @@ class _SessionScreenState extends State<SessionScreen> {
             ),
           ],
         ),
-        body: Column(
+        body: Stack(
           children: [
-            if (hasPages) _goalBanner(),
-            if (noted) _noteBanner(page),
+            Column(
+          children: [
+            if (hasPages && !full) _goalBanner(),
+            if (noted && !full) _noteBanner(page),
             Expanded(
+              key: const ValueKey('pdf'),
               child: c == null
                   ? _noBook()
                   : Directionality(
@@ -499,7 +525,12 @@ class _SessionScreenState extends State<SessionScreen> {
             ),
           ],
         ),
-        bottomNavigationBar: SafeArea(
+            if (full) _focusPill(),
+          ],
+        ),
+        bottomNavigationBar: full
+            ? null
+            : SafeArea(
           child: Container(
             color: Colors.white,
             padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
@@ -538,6 +569,56 @@ class _SessionScreenState extends State<SessionScreen> {
                     onPressed: () => _finish(),
                     child: const Text('خلصت الجلسة'),
                   ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// شريط صغير شفاف فوق الكتاب في وضع القراية: الوقت، والصوت، والخروج.
+  Widget _focusPill() {
+    return Positioned(
+      top: 8,
+      left: 8,
+      child: SafeArea(
+        child: Material(
+          color: const Color(0xB3000000),
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'اخرج من وضع القراية',
+                  color: Colors.white,
+                  onPressed: () => setState(() => focusChoice = false),
+                  icon: const Icon(Icons.fullscreen_exit),
+                ),
+                if (store.ttsEnabled && reader != null)
+                  IconButton(
+                    tooltip: speaking ? 'وقّف القراية' : 'اقرالي الصفحة',
+                    color: Colors.white,
+                    onPressed: _speak,
+                    icon: Icon(speaking ? Icons.stop_circle_outlined : Icons.volume_up),
+                  ),
+                IconButton(
+                  tooltip: paused ? 'كمّل' : 'وقفة',
+                  color: Colors.white,
+                  onPressed: () => setState(() => paused = !paused),
+                  icon: Icon(paused ? Icons.play_arrow : Icons.pause),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(clock,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: [FontFeature.tabularFigures()])),
                 ),
               ],
             ),
