@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../dnd.dart';
 import '../main.dart';
 import '../theme.dart';
 
@@ -55,6 +56,39 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Box(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: SwitchListTile(
+                  value: store.dndEnabled,
+                  onChanged: (v) async {
+                    await store.setDnd(v);
+                    if (!v || await Dnd.allowed()) return;
+                    if (!context.mounted) return;
+                    final go = await showDialog<bool>(
+                      context: context,
+                      builder: (c) => AlertDialog(
+                        title: const Text('محتاجين إذن'),
+                        content: const Text(
+                            'عشان التطبيق يشغّل «عدم الإزعاج» لوحده، لازم تسمحله مرة واحدة.\n\nهفتحلك الإعدادات: دوّر على «ركّز» وشغّل المفتاح اللي جنبه، وبعدين ارجع.'),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('بعدين')),
+                          FilledButton(
+                            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                            onPressed: () => Navigator.pop(c, true),
+                            child: const Text('افتح الإعدادات'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (go == true) await Dnd.openSettings();
+                  },
+                  secondary: const Icon(Icons.do_not_disturb_on_outlined),
+                  title: const Text('عدم الإزعاج وقت المذاكرة', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text(
+                      'أول ما الجلسة تبدأ الموبايل يسكت (الرسايل والمكالمات)، والمنبه بس اللي يرن. ولما الجلسة تخلص يرجع زي ما كان.'),
                 ),
               ),
               const SizedBox(height: 12),

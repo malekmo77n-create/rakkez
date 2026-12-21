@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'dnd.dart';
 import 'notifications.dart';
 import 'screens/free_time_screen.dart';
 import 'screens/main_shell.dart';
@@ -16,6 +17,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await store.load();
   await Notif.init();
+  // لو التطبيق اتقفل في نص جلسة، نرجّع «عدم الإزعاج» زي ما كان
+  await Dnd.reset();
   runApp(const RakkezApp());
 }
 

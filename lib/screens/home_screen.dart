@@ -5,6 +5,7 @@ import '../models.dart';
 import '../session_actions.dart';
 import '../store.dart';
 import '../theme.dart';
+import 'search_screen.dart';
 import 'session_screen.dart';
 import 'settings_screen.dart';
 import 'subject_screen.dart';
@@ -55,6 +56,12 @@ class HomeScreen extends StatelessWidget {
                     text: '${store.points}',
                     bg: const Color(0xFFE6ECFB),
                     fg: const Color(0xFF1A3FA8),
+                  ),
+                  IconButton(
+                    tooltip: 'دوّر',
+                    onPressed: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchScreen())),
+                    icon: const Icon(Icons.search),
                   ),
                   IconButton(
                     tooltip: 'الإعدادات',

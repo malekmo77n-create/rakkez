@@ -7,6 +7,7 @@ import '../drawing.dart';
 import '../main.dart';
 import '../models.dart';
 import '../theme.dart';
+import 'search_screen.dart';
 
 /// ألوان التقييم: صعب أحمر، متوسط أصفر، سهل أخضر.
 const gradeColors = [Color(0xFFDC2626), Color(0xFFEAB308), Color(0xFF16A34A)];
@@ -25,7 +26,16 @@ class _CardsScreenState extends State<CardsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('بطاقات المراجعة')),
+      appBar: AppBar(
+        title: const Text('بطاقات المراجعة'),
+        actions: [
+          IconButton(
+            tooltip: 'دوّر في البطاقات',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchScreen())),
+            icon: const Icon(Icons.search),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => addCardDialog(context),
         icon: const Icon(Icons.add),

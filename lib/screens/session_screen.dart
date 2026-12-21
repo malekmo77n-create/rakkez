@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfx/pdfx.dart';
 
+import '../dnd.dart';
 import '../main.dart';
 import '../models.dart';
 import '../reader.dart';
@@ -113,6 +114,15 @@ class _SessionScreenState extends State<SessionScreen> {
       });
     }
 
+    if (store.dndEnabled) {
+      Dnd.on().then((ok) {
+        if (!ok && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('«عدم الإزعاج» مش شغال: اسمح للتطبيق بيه من الإعدادات.'),
+          ));
+        }
+      });
+    }
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (paused || finishing) return;
       setState(() {
@@ -125,6 +135,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
   @override
   void dispose() {
+    if (store.dndEnabled) Dnd.off();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     timer?.cancel();
     reader?.dispose();

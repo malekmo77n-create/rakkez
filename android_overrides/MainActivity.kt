@@ -1,7 +1,10 @@
 package com.rakkez.rakkez
 
 import android.app.Activity
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.net.Uri
 import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
@@ -22,6 +25,43 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // عدم الإزعاج وقت المذاكرة
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rakkez/dnd").setMethodCallHandler { call, result ->
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val prefs = getSharedPreferences("rakkez_dnd", Context.MODE_PRIVATE)
+            try {
+                when (call.method) {
+                    "allowed" -> result.success(nm.isNotificationPolicyAccessGranted)
+                    "openSettings" -> {
+                        startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                        result.success(null)
+                    }
+                    "on" -> {
+                        if (!nm.isNotificationPolicyAccessGranted) {
+                            result.success(false)
+                        } else {
+                            // نحفظ الوضع القديم عشان نرجعه زي ما كان
+                            if (!prefs.contains("prev")) prefs.edit().putInt("prev", nm.currentInterruptionFilter).apply()
+                            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                            result.success(true)
+                        }
+                    }
+                    "off" -> {
+                        if (prefs.contains("prev") && nm.isNotificationPolicyAccessGranted) {
+                            val prev = prefs.getInt("prev", NotificationManager.INTERRUPTION_FILTER_ALL)
+                            nm.setInterruptionFilter(
+                                if (prev == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) NotificationManager.INTERRUPTION_FILTER_ALL else prev
+                            )
+                        }
+                        prefs.edit().remove("prev").apply()
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("dnd", e.message, null)
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).setMethodCallHandler { call, result ->
             if (call.method != "pickPdf") {
                 result.notImplemented()

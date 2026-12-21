@@ -58,6 +58,7 @@ class AppStore extends ChangeNotifier {
   bool ttsEnabled = true;
   double ttsRate = 0.45;
   bool notifSound = true;
+  bool dndEnabled = false;
 
   /// بعد كام يوم المراجعة ترجع، خطوة بخطوة.
   static const reviewDays = [1, 3, 7, 14];
@@ -94,6 +95,7 @@ class AppStore extends ChangeNotifier {
         ttsEnabled = j['ttsEnabled'] ?? true;
         ttsRate = (j['ttsRate'] as num?)?.toDouble() ?? 0.45;
         notifSound = j['notifSound'] ?? true;
+        dndEnabled = j['dndEnabled'] ?? false;
       } catch (_) {
         // لو البيانات بايظة نبدأ من الأول
       }
@@ -121,6 +123,7 @@ class AppStore extends ChangeNotifier {
         'ttsEnabled': ttsEnabled,
         'ttsRate': ttsRate,
         'notifSound': notifSound,
+        'dndEnabled': dndEnabled,
       }),
     );
   }
@@ -596,6 +599,12 @@ class AppStore extends ChangeNotifier {
 
   Future<void> setTtsRate(double v) async {
     ttsRate = v;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setDnd(bool v) async {
+    dndEnabled = v;
     notifyListeners();
     await _save();
   }
