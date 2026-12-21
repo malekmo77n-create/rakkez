@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
@@ -83,7 +84,27 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
   double _startZoom = 1;
   Offset _startShift = Offset.zero;
   Offset _startFocal = Offset.zero;
-  bool _zooming = false;
+  double _startDist = 1;
+  final Map<int, Offset> _pointers = {};
+  int? _drawingPointer;
+  bool _blocked = false; // بعد التكبير، مفيش كتابة لحد ما كل الصوابع تترفع
+  bool _erasing = false;
+  bool _penSeen = false;
+
+  /// زرار قلم الـ S Pen (أو طرف الأستيكة في الأقلام اللي ليها طرفين)
+  bool _penEraser(PointerEvent e) =>
+      e.kind == PointerDeviceKind.invertedStylus ||
+      (e.kind == PointerDeviceKind.stylus && (e.buttons & (kPrimaryStylusButton | kSecondaryStylusButton)) != 0);
+
+  void _commitStroke() {
+    final c = current;
+    if (c != null && c.length >= 2) {
+      strokes.add(Stroke(color, 0.0035, c));
+      dirty = true;
+      _save();
+    }
+    setState(() => current = null);
+  }
   int color = colors.first.$1;
   bool eraser = false;
   List<Offset>? current;
@@ -250,61 +271,82 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
                   return Offset(o.dx.clamp(minX, 0.0), o.dy.clamp(minY, 0.0));
                 }
 
+                // كل اللمسات بنتابعها بنفسنا: صباع/قلم واحد بيكتب، صباعين بيكبّروا
+                void down(PointerDownEvent e) {
+                  _pointers[e.pointer] = e.localPosition;
+                  final isPen = e.kind == PointerDeviceKind.stylus || e.kind == PointerDeviceKind.invertedStylus;
+                  if (isPen) _penSeen = true;
+                  if (_pointers.length >= 2) {
+                    // صباع تاني نزل: نلغي الخط اللي بيترسم ونبدأ تكبير
+                    _drawingPointer = null;
+                    _blocked = true;
+                    final pts = _pointers.values.toList();
+                    _startZoom = zoom;
+                    _startShift = shift;
+                    _startFocal = (pts[0] + pts[1]) / 2;
+                    _startDist = (pts[0] - pts[1]).distance;
+                    setState(() => current = null);
+                    return;
+                  }
+                  if (_blocked) return;
+                  // لو القلم اتستعمل، الصباع لوحده ما بيكتبش (عشان كف الإيد ما يرسمش)
+                  if (_penSeen && !isPen) return;
+                  _drawingPointer = e.pointer;
+                  _erasing = eraser || _penEraser(e);
+                  final n = toPage(e.localPosition);
+                  if (_erasing) {
+                    _eraseAt(n);
+                  } else {
+                    setState(() => current = [n]);
+                  }
+                }
+
+                void move(PointerMoveEvent e) {
+                  if (!_pointers.containsKey(e.pointer)) return;
+                  _pointers[e.pointer] = e.localPosition;
+                  if (_pointers.length >= 2) {
+                    final pts = _pointers.values.toList();
+                    final focal = (pts[0] + pts[1]) / 2;
+                    final dist = (pts[0] - pts[1]).distance;
+                    final z = (_startZoom * (_startDist == 0 ? 1 : dist / _startDist)).clamp(1.0, 5.0);
+                    final contentAtFocal = (_startFocal - _startShift) / _startZoom;
+                    setState(() {
+                      zoom = z;
+                      shift = clampShift(focal - contentAtFocal * z, z);
+                    });
+                    return;
+                  }
+                  if (_drawingPointer != e.pointer) return;
+                  // زرار القلم ممكن يتداس في نص الخط
+                  if (!_erasing && _penEraser(e)) {
+                    _erasing = true;
+                    _commitStroke();
+                  }
+                  final n = toPage(e.localPosition);
+                  if (_erasing) {
+                    _eraseAt(n);
+                  } else {
+                    setState(() => current?.add(n));
+                  }
+                }
+
+                void up(PointerEvent e) {
+                  _pointers.remove(e.pointer);
+                  if (_drawingPointer == e.pointer) {
+                    _drawingPointer = null;
+                    if (!_erasing) _commitStroke();
+                    _erasing = false;
+                  }
+                  if (_pointers.isEmpty) _blocked = false;
+                }
+
                 return ClipRect(
-                  child: GestureDetector(
+                  child: Listener(
                     behavior: HitTestBehavior.opaque,
-                    onScaleStart: (d) {
-                      _startZoom = zoom;
-                      _startShift = shift;
-                      _startFocal = d.localFocalPoint;
-                      _zooming = d.pointerCount >= 2;
-                      if (_zooming) return;
-                      final n = toPage(d.localFocalPoint);
-                      if (eraser) {
-                        _eraseAt(n);
-                      } else {
-                        setState(() => current = [n]);
-                      }
-                    },
-                    onScaleUpdate: (d) {
-                      if (d.pointerCount >= 2) {
-                        // صباعين: تكبير وتحريك، ونلغي أي خط كان بيترسم
-                        if (!_zooming) {
-                          _zooming = true;
-                          _startZoom = zoom;
-                          _startShift = shift;
-                          _startFocal = d.localFocalPoint;
-                        }
-                        final z = (_startZoom * d.scale).clamp(1.0, 5.0);
-                        final contentAtFocal = (_startFocal - _startShift) / _startZoom;
-                        setState(() {
-                          current = null;
-                          zoom = z;
-                          shift = clampShift(d.localFocalPoint - contentAtFocal * z, z);
-                        });
-                        return;
-                      }
-                      if (_zooming) return;
-                      final n = toPage(d.localFocalPoint);
-                      if (eraser) {
-                        _eraseAt(n);
-                      } else {
-                        setState(() => current?.add(n));
-                      }
-                    },
-                    onScaleEnd: (_) {
-                      if (_zooming) {
-                        _zooming = false;
-                        return;
-                      }
-                      final c = current;
-                      if (c != null && c.isNotEmpty) {
-                        strokes.add(Stroke(color, 0.0035, c));
-                        dirty = true;
-                      }
-                      setState(() => current = null);
-                      _save();
-                    },
+                    onPointerDown: down,
+                    onPointerMove: move,
+                    onPointerUp: up,
+                    onPointerCancel: up,
                     child: Transform(
                       transform: Matrix4.identity()
                         ..translate(shift.dx, shift.dy)
