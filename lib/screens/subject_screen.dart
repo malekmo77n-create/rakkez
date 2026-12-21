@@ -62,7 +62,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
   int get to => int.tryParse(toCtrl.text) ?? 0;
 
   Future<void> _pickBook() async {
-    final res = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
+    final res = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
     final path = res?.files.single.path;
     if (path == null) return;
     setState(() => loading = true);
