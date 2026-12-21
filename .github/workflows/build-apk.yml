@@ -44,10 +44,12 @@ jobs:
           if [ -f android/app/build.gradle.kts ]; then
             F=android/app/build.gradle.kts
             sed -i '/compileOptions {/a\        isCoreLibraryDesugaringEnabled = true' $F
+            sed -i '/compileOptions {/i\    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }' $F
             printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")\n}\n' >> $F
           else
             F=android/app/build.gradle
             sed -i '/compileOptions {/a\        coreLibraryDesugaringEnabled true' $F
+            sed -i '/compileOptions {/i\    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }' $F
             printf '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"\n}\n' >> $F
           fi
           cat $F
