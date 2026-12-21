@@ -14,3 +14,4 @@ windows/
 test/
 .metadata
 pubspec.lock
+assets/tessdata/*.traineddata

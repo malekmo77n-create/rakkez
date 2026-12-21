@@ -69,7 +69,7 @@ class _SessionScreenState extends State<SessionScreen> {
     if (path != null) {
       final start = hasPages ? fromPage : (subject.currentPage > 0 ? subject.currentPage : 1);
       pdf = PdfControllerPinch(document: PdfDocument.openFile(path), initialPage: start);
-      reader = PageReader(path, (v) {
+      reader = PageReader(path, path.split('/').last.replaceAll('.pdf', ''), (v) {
         if (mounted) setState(() => speaking = v);
       });
     }
@@ -211,11 +211,9 @@ class _SessionScreenState extends State<SessionScreen> {
       await r.stop();
       return;
     }
-    final ok = await r.speak(currentPage, store.ttsRate);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('الصفحة دي متصورة صورة، فمفيهاش كلام أقدر أقراه.'),
-      ));
+    final err = await r.speak(currentPage, store.ttsRate);
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err), duration: const Duration(seconds: 6)));
     }
   }
 
@@ -389,10 +387,19 @@ class _SessionScreenState extends State<SessionScreen> {
           ),
           actions: [
             if (store.ttsEnabled && reader != null)
-              IconButton(
-                tooltip: speaking ? 'وقّف القراية' : 'اقرالي الصفحة',
-                onPressed: _speak,
-                icon: Icon(speaking ? Icons.stop_circle_outlined : Icons.volume_up),
+              ValueListenableBuilder<bool>(
+                valueListenable: reader!.loading,
+                builder: (context, busy, _) => busy
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                            width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)),
+                      )
+                    : IconButton(
+                        tooltip: speaking ? 'وقّف القراية' : 'اقرالي الصفحة',
+                        onPressed: _speak,
+                        icon: Icon(speaking ? Icons.stop_circle_outlined : Icons.volume_up),
+                      ),
               ),
             Padding(
               padding: const EdgeInsets.only(left: 16, right: 4),

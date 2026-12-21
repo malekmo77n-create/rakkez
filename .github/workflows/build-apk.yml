@@ -52,6 +52,23 @@ jobs:
           fi
           cat $F
 
+      - name: Add JitPack repository (OCR engine)
+        run: |
+          if [ -f android/build.gradle.kts ]; then
+            sed -i '0,/mavenCentral()/s//mavenCentral()\n        maven { url = uri("https:\/\/jitpack.io") }/' android/build.gradle.kts
+            cat android/build.gradle.kts
+          else
+            sed -i '0,/mavenCentral()/s//mavenCentral()\n        maven { url "https:\/\/jitpack.io" }/' android/build.gradle
+            cat android/build.gradle
+          fi
+
+      - name: Download OCR language data (Arabic + English)
+        run: |
+          mkdir -p assets/tessdata
+          curl -L --fail -o assets/tessdata/ara.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ara.traineddata
+          curl -L --fail -o assets/tessdata/eng.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata
+          ls -la assets/tessdata
+
       - run: flutter pub get
 
       - name: Build APK
@@ -66,7 +83,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.${{ github.run_number }}
-          name: ركّز v1.3.${{ github.run_number }}
+          tag_name: v1.4.${{ github.run_number }}
+          name: ركّز v1.4.${{ github.run_number }}
           body: نزّل ملف app-release.apk وثبّته على الموبايل.
           files: build/app/outputs/flutter-apk/app-release.apk
