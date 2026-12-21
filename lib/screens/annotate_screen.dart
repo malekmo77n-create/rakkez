@@ -95,30 +95,45 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
 
   Future<void> _init() async {
     data = await Annotations.load(path);
-    doc = await PdfDocument.openFile(path);
+    try {
+      doc = await PdfDocument.openFile(path);
+    } catch (_) {
+      if (mounted) setState(() => error = 'مقدرتش أفتح كتاب الأسئلة');
+      return;
+    }
     await _render();
   }
+
+  String? error;
 
   Future<void> _render() async {
     final d = doc;
     if (d == null) return;
-    setState(() => image = null);
-    final p = await d.getPage(page);
-    final scale = (2200 / p.width).clamp(1.0, 3.0);
-    final img = await p.render(
-      width: p.width * scale,
-      height: p.height * scale,
-      format: PdfPageImageFormat.jpeg,
-      backgroundColor: '#FFFFFF',
-      quality: 90,
-    );
-    final a = p.width / p.height;
-    await p.close();
-    if (!mounted) return;
     setState(() {
-      image = img?.bytes;
-      aspect = a;
+      image = null;
+      error = null;
     });
+    try {
+      final p = await d.getPage(page);
+      final scale = (2200 / p.width).clamp(1.0, 3.0);
+      final img = await p.render(
+        width: p.width * scale,
+        height: p.height * scale,
+        format: PdfPageImageFormat.jpeg,
+        backgroundColor: '#FFFFFF',
+        quality: 90,
+      );
+      final a = p.width / p.height;
+      await p.close();
+      if (!mounted) return;
+      setState(() {
+        image = img?.bytes;
+        aspect = a;
+        if (img == null) error = 'مقدرتش أعرض الصفحة دي';
+      });
+    } catch (e) {
+      if (mounted) setState(() => error = 'مقدرتش أعرض الصفحة دي');
+    }
   }
 
   Future<void> _save() async {
@@ -199,7 +214,7 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
         ],
       ),
       body: image == null
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: error != null ? Text(error!, style: const TextStyle(color: kMuted)) : const CircularProgressIndicator())
           : InteractiveViewer(
               panEnabled: !pen,
               scaleEnabled: !pen,
@@ -260,8 +275,9 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
             ),
       bottomNavigationBar: SafeArea(
         child: Container(
+          height: 68,
           color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           child: Row(
             children: [
               IconButton(
@@ -274,7 +290,7 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
                 onPressed: pageCount == 0 || page < pageCount ? () => _go(page + 1) : null,
                 icon: const Icon(Icons.chevron_left),
               ),
-              const VerticalDivider(width: 12),
+              const SizedBox(width: 12),
               IconButton(
                 tooltip: pen ? 'تحريك وتكبير' : 'قلم',
                 onPressed: () => setState(() => pen = !pen),
