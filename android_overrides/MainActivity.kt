@@ -41,19 +41,45 @@ class MainActivity : FlutterActivity() {
                             result.success(false)
                         } else {
                             // نحفظ الوضع القديم عشان نرجعه زي ما كان
-                            if (!prefs.contains("prev")) prefs.edit().putInt("prev", nm.currentInterruptionFilter).apply()
-                            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                            if (!prefs.contains("prev")) {
+                                val p = nm.notificationPolicy
+                                prefs.edit()
+                                    .putInt("prev", nm.currentInterruptionFilter)
+                                    .putInt("prevCat", p.priorityCategories)
+                                    .putInt("prevCalls", p.priorityCallSenders)
+                                    .putInt("prevMsgs", p.priorityMessageSenders)
+                                    .apply()
+                            }
+                            // المكالمات والمنبه بيوصلوا عادي، والرسايل بس اللي بتسكت
+                            var cats = NotificationManager.Policy.PRIORITY_CATEGORY_CALLS or
+                                NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS
+                            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                                cats = cats or NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS
+                            }
+                            nm.notificationPolicy = NotificationManager.Policy(
+                                cats,
+                                NotificationManager.Policy.PRIORITY_SENDERS_ANY,
+                                NotificationManager.Policy.PRIORITY_SENDERS_ANY
+                            )
+                            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
                             result.success(true)
                         }
                     }
                     "off" -> {
                         if (prefs.contains("prev") && nm.isNotificationPolicyAccessGranted) {
+                            if (prefs.contains("prevCat")) {
+                                nm.notificationPolicy = NotificationManager.Policy(
+                                    prefs.getInt("prevCat", 0),
+                                    prefs.getInt("prevCalls", NotificationManager.Policy.PRIORITY_SENDERS_ANY),
+                                    prefs.getInt("prevMsgs", NotificationManager.Policy.PRIORITY_SENDERS_ANY)
+                                )
+                            }
                             val prev = prefs.getInt("prev", NotificationManager.INTERRUPTION_FILTER_ALL)
                             nm.setInterruptionFilter(
                                 if (prev == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) NotificationManager.INTERRUPTION_FILTER_ALL else prev
                             )
                         }
-                        prefs.edit().remove("prev").apply()
+                        prefs.edit().remove("prev").remove("prevCat").remove("prevCalls").remove("prevMsgs").apply()
                         result.success(true)
                     }
                     else -> result.notImplemented()

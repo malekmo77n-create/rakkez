@@ -20,6 +20,8 @@ Future<void> main() async {
   await Notif.init();
   // لو التطبيق اتقفل في نص جلسة، نرجّع «عدم الإزعاج» زي ما كان
   await Dnd.reset();
+  // نجدول الإشعارات من جديد كل ما التطبيق يفتح (بعد تحديث أو ريستارت للموبايل)
+  Notif.rescheduleAll(store);
   runApp(const RakkezApp());
 }
 

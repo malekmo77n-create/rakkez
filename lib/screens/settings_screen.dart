@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../dnd.dart';
 import '../main.dart';
+import '../notifications.dart';
 import '../store.dart';
 import '../theme.dart';
 
@@ -89,7 +90,7 @@ class SettingsScreen extends StatelessWidget {
                   secondary: const Icon(Icons.do_not_disturb_on_outlined),
                   title: const Text('عدم الإزعاج وقت المذاكرة', style: TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: const Text(
-                      'أول ما الجلسة تبدأ الموبايل يسكت (الرسايل والمكالمات)، والمنبه بس اللي يرن. ولما الجلسة تخلص يرجع زي ما كان.'),
+                      'أول ما الجلسة تبدأ الرسايل والإشعارات تسكت، والمكالمات والمنبه يوصلوا عادي. ولما الجلسة تخلص يرجع زي ما كان.'),
                 ),
               ),
               const SizedBox(height: 12),
@@ -121,6 +122,27 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Box(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: ListTile(
+                  leading: const Icon(Icons.notifications_outlined, color: kPrimary),
+                  title: const Text('جرّب الإشعارات', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('يبعتلك إشعار دلوقتي وإشعار بعد دقيقة، عشان تتأكد إن مواعيد المذاكرة هتوصلك.'),
+                  onTap: () async {
+                    final msg = await Notif.test(store);
+                    if (!context.mounted) return;
+                    showDialog(
+                      context: context,
+                      builder: (c) => AlertDialog(
+                        title: const Text('تجربة الإشعارات'),
+                        content: Text('$msg\n\nلو الإشعار اللي بعد دقيقة ما وصلش: من إعدادات الموبايل ← التطبيقات ← ركّز ← البطارية، اختار «غير مقيد».'),
+                        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 12),

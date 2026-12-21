@@ -33,6 +33,7 @@ jobs:
         run: |
           flutter create . --platforms=android --org com.rakkez --project-name rakkez
           cp android_overrides/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp android_overrides/proguard-rules.pro android/app/proguard-rules.pro
           MA=$(find android/app/src/main -name 'MainActivity.*' | head -1)
           echo "Replacing $MA"
           rm "$MA"
