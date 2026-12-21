@@ -239,6 +239,8 @@ class Flashcard {
   int grade; // آخر تقييم: -1 لسه، 0 صعب، 1 متوسط، 2 سهل
   List<dynamic> frontInk; // رسمة السؤال (خطوط محفوظة كـ JSON)
   List<dynamic> backInk; // رسمة الإجابة
+  String? frontImage; // صورة السؤال (ممكن تبقى فيها السؤال والإجابة مع بعض)
+  String? backImage; // صورة الإجابة
 
   Flashcard({
     required this.id,
@@ -251,6 +253,8 @@ class Flashcard {
     this.grade = -1,
     List<dynamic>? frontInk,
     List<dynamic>? backInk,
+    this.frontImage,
+    this.backImage,
   })  : frontInk = frontInk ?? [],
         backInk = backInk ?? [];
 
@@ -265,6 +269,8 @@ class Flashcard {
         'grade': grade,
         'frontInk': frontInk,
         'backInk': backInk,
+        'frontImage': frontImage,
+        'backImage': backImage,
       };
 
   factory Flashcard.fromJson(Map<String, dynamic> j) => Flashcard(
@@ -278,6 +284,8 @@ class Flashcard {
         grade: j['grade'] ?? -1,
         frontInk: j['frontInk'] as List? ?? [],
         backInk: j['backInk'] as List? ?? [],
+        frontImage: j['frontImage'],
+        backImage: j['backImage'],
       );
 }
 

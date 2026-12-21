@@ -1,7 +1,7 @@
 name: rakkez
 description: "ركّز - تطبيق تنظيم المذاكرة"
 publish_to: 'none'
-version: 1.10.0+14
+version: 1.11.0+15
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -19,6 +19,7 @@ dependencies:
   flutter_tts: '>=4.0.0 <6.0.0'
   syncfusion_flutter_pdf: '>=27.0.0 <40.0.0'
   flutter_tesseract_ocr: ^0.4.30
+  image_picker: '>=1.0.0 <2.0.0'
 
 dev_dependencies:
   flutter_test:

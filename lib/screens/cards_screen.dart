@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
+import '../card_photo.dart';
 import '../drawing.dart';
 import '../main.dart';
 import '../models.dart';
@@ -151,6 +154,10 @@ class _CardTile extends StatelessWidget {
                               child: Align(alignment: AlignmentDirectional.centerStart, child: InkView(card.frontInk)),
                             ),
                     ],
+                    if (card.frontImage != null) ...[
+                      const SizedBox(height: 6),
+                      PhotoView(card.frontImage!, height: expanded ? null : 110),
+                    ],
                     const Divider(height: 16),
                     if (card.back.isNotEmpty)
                       Text(
@@ -166,6 +173,15 @@ class _CardTile extends StatelessWidget {
                       else
                         const Text('فيها رسمة، دوس عشان تشوفها', style: TextStyle(color: kMuted, fontSize: 12)),
                     ],
+                    if (card.backImage != null) ...[
+                      const SizedBox(height: 6),
+                      if (expanded)
+                        PhotoView(card.backImage!)
+                      else
+                        const Text('فيها صورة، دوس عشان تشوفها', style: TextStyle(color: kMuted, fontSize: 12)),
+                    ],
+                    if (card.back.isEmpty && card.backInk.isEmpty && card.backImage == null)
+                      const Text('الإجابة في الصورة اللي فوق', style: TextStyle(color: kMuted, fontSize: 12)),
                     if (!expanded && card.back.length > 80)
                       const Text('دوس عشان تشوف الإجابة كاملة', style: TextStyle(color: kPrimary, fontSize: 12)),
                     if (g >= 0 && g < 3)
@@ -227,11 +243,14 @@ Future<bool> addCardDialog(
   var sid = subjectId ?? store.subjects.first.id;
   List<dynamic> qInk = [];
   List<dynamic> aInk = [];
+  String? qImg;
+  String? aImg;
   final added = await showDialog<bool>(
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, setD) {
-        Widget field(TextEditingController ctrl, String label, List<dynamic> ink, void Function(List<dynamic>) setInk) {
+        Widget field(TextEditingController ctrl, String label, List<dynamic> ink, void Function(List<dynamic>) setInk,
+            String? img, void Function(String?) setImg) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -254,8 +273,38 @@ Future<bool> addCardDialog(
                     },
                     icon: Icon(ink.isEmpty ? Icons.draw_outlined : Icons.draw, color: kPrimary),
                   ),
+                  IconButton(
+                    tooltip: 'صورة',
+                    onPressed: () async {
+                      final r = await pickCardPhoto(c);
+                      if (r != null) setD(() => setImg(r));
+                    },
+                    icon: Icon(img == null ? Icons.add_a_photo_outlined : Icons.photo, color: kPrimary),
+                  ),
                 ],
               ),
+              if (img != null) ...[
+                const SizedBox(height: 6),
+                Stack(
+                  children: [
+                    PhotoView(img, height: 110),
+                    PositionedDirectional(
+                      top: 4,
+                      end: 4,
+                      child: IconButton.filledTonal(
+                        tooltip: 'شيل الصورة',
+                        onPressed: () {
+                          try {
+                            File(img).deleteSync();
+                          } catch (_) {}
+                          setD(() => setImg(null));
+                        },
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               if (ink.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 SizedBox(
@@ -283,11 +332,12 @@ Future<bool> addCardDialog(
                   ),
                   const SizedBox(height: 8),
                 ],
-                const Text('اكتب أو دوس على القلم وارسم', style: TextStyle(fontSize: 12, color: kMuted)),
+                const Text('اكتب، أو ارسم بالقلم، أو حط صورة. لو الصورة فيها السؤال والإجابة مع بعض، سيب الإجابة فاضية.',
+                    style: TextStyle(fontSize: 12, color: kMuted)),
                 const SizedBox(height: 6),
-                field(q, 'السؤال', qInk, (r) => qInk = r),
+                field(q, 'السؤال', qInk, (r) => qInk = r, qImg, (r) => qImg = r),
                 const SizedBox(height: 10),
-                field(a, 'الإجابة', aInk, (r) => aInk = r),
+                field(a, 'الإجابة', aInk, (r) => aInk = r, aImg, (r) => aImg = r),
               ],
             ),
           ),
@@ -296,10 +346,12 @@ Future<bool> addCardDialog(
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
               onPressed: () async {
-                final hasQ = q.text.trim().isNotEmpty || qInk.isNotEmpty;
-                final hasA = a.text.trim().isNotEmpty || aInk.isNotEmpty;
-                if (!hasQ || !hasA) return;
-                await store.addCard(sid, q.text.trim(), a.text.trim(), frontInk: qInk, backInk: aInk);
+                final hasQ = q.text.trim().isNotEmpty || qInk.isNotEmpty || qImg != null;
+                final hasA = a.text.trim().isNotEmpty || aInk.isNotEmpty || aImg != null;
+                // صورة فيها السؤال والإجابة مع بعض = بطاقة كاملة
+                if (!hasQ || (!hasA && qImg == null)) return;
+                await store.addCard(sid, q.text.trim(), a.text.trim(),
+                    frontInk: qInk, backInk: aInk, frontImage: qImg, backImage: aImg);
                 if (c.mounted) Navigator.pop(c, true);
               },
               child: const Text('ضيف'),
@@ -382,11 +434,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.5)),
                   if (c.frontInk.isNotEmpty) ...[const SizedBox(height: 8), InkView(c.frontInk)],
+                  if (c.frontImage != null) ...[const SizedBox(height: 8), PhotoView(c.frontImage!)],
                   if (showAnswer) ...[
                     const Divider(height: 40),
                     if (c.back.isNotEmpty)
                       Text(c.back, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.6)),
                     if (c.backInk.isNotEmpty) ...[const SizedBox(height: 8), InkView(c.backInk)],
+                    if (c.backImage != null) ...[const SizedBox(height: 8), PhotoView(c.backImage!)],
                   ] else ...[
                     const SizedBox(height: 24),
                     const Text('فكّر في الإجابة وبعدين دوس هنا', textAlign: TextAlign.center, style: TextStyle(color: kMuted)),

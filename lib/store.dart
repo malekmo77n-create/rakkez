@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 import 'dart:math';
 
@@ -607,7 +608,7 @@ class AppStore extends ChangeNotifier {
   // ---------- البطاقات ----------
 
   Future<void> addCard(String subjectId, String front, String back,
-      {List<dynamic>? frontInk, List<dynamic>? backInk}) async {
+      {List<dynamic>? frontInk, List<dynamic>? backInk, String? frontImage, String? backImage}) async {
     cards.add(Flashcard(
       id: '${DateTime.now().microsecondsSinceEpoch}',
       subjectId: subjectId,
@@ -616,6 +617,8 @@ class AppStore extends ChangeNotifier {
       due: DateTime.now(),
       frontInk: frontInk,
       backInk: backInk,
+      frontImage: frontImage,
+      backImage: backImage,
     ));
     notifyListeners();
     await _save();
@@ -623,9 +626,16 @@ class AppStore extends ChangeNotifier {
 
   Future<void> deleteCard(Flashcard c) async {
     cards.remove(c);
+    for (final p in [c.frontImage, c.backImage]) {
+      if (p == null) continue;
+      try {
+        File(p).deleteSync();
+      } catch (_) {}
+    }
     notifyListeners();
     await _save();
   }
+
 
   List<Flashcard> dueCards([String? subjectId]) {
     final now = DateTime.now();
