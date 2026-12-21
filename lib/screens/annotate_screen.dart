@@ -271,26 +271,12 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
                   return Offset(o.dx.clamp(minX, 0.0), o.dy.clamp(minY, 0.0));
                 }
 
-                // كل اللمسات بنتابعها بنفسنا: صباع/قلم واحد بيكتب، صباعين بيكبّروا
-                void down(PointerDownEvent e) {
-                  _pointers[e.pointer] = e.localPosition;
-                  final isPen = e.kind == PointerDeviceKind.stylus || e.kind == PointerDeviceKind.invertedStylus;
-                  if (isPen) _penSeen = true;
-                  if (_pointers.length >= 2) {
-                    // صباع تاني نزل: نلغي الخط اللي بيترسم ونبدأ تكبير
-                    _drawingPointer = null;
-                    _blocked = true;
-                    final pts = _pointers.values.toList();
-                    _startZoom = zoom;
-                    _startShift = shift;
-                    _startFocal = (pts[0] + pts[1]) / 2;
-                    _startDist = (pts[0] - pts[1]).distance;
-                    setState(() => current = null);
-                    return;
-                  }
-                  if (_blocked) return;
-                  // لو القلم اتستعمل، الصباع لوحده ما بيكتبش (عشان كف الإيد ما يرسمش)
-                  if (_penSeen && !isPen) return;
+                // كل اللمسات بنتابعها بنفسنا: صباع/قلم واحد بيكتب، صباعين بيكبّروا.
+                // _pointers فيها الصوابع بس؛ القلم بيتعامل لوحده عشان كف الإيد ما يعملش تكبير وهو بيكتب.
+                bool isPenEvent(PointerEvent e) =>
+                    e.kind == PointerDeviceKind.stylus || e.kind == PointerDeviceKind.invertedStylus;
+
+                void startStroke(PointerEvent e) {
                   _drawingPointer = e.pointer;
                   _erasing = eraser || _penEraser(e);
                   final n = toPage(e.localPosition);
@@ -301,7 +287,60 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
                   }
                 }
 
+                void continueStroke(PointerEvent e) {
+                  // زرار القلم ممكن يتداس في نص الخط
+                  if (!_erasing && _penEraser(e)) {
+                    _erasing = true;
+                    _commitStroke();
+                  } else if (_erasing && !eraser && isPenEvent(e) && !_penEraser(e)) {
+                    // شال إيده من الزرار: يرجع يكتب
+                    _erasing = false;
+                    setState(() => current = []);
+                  }
+                  final n = toPage(e.localPosition);
+                  if (_erasing) {
+                    _eraseAt(n);
+                  } else {
+                    setState(() => (current ??= []).add(n));
+                  }
+                }
+
+                void down(PointerDownEvent e) {
+                  if (isPenEvent(e)) {
+                    _penSeen = true;
+                    if (_drawingPointer != null && _drawingPointer != e.pointer) {
+                      // كان فيه صباع بيكتب: القلم أولى
+                      setState(() => current = null);
+                    }
+                    startStroke(e);
+                    return;
+                  }
+                  _pointers[e.pointer] = e.localPosition;
+                  if (_pointers.length >= 2) {
+                    // صباع تاني نزل: نلغي أي خط بالصباع ونبدأ تكبير
+                    if (_drawingPointer != null && _pointers.containsKey(_drawingPointer)) {
+                      _drawingPointer = null;
+                      setState(() => current = null);
+                    }
+                    _blocked = true;
+                    final pts = _pointers.values.toList();
+                    _startZoom = zoom;
+                    _startShift = shift;
+                    _startFocal = (pts[0] + pts[1]) / 2;
+                    _startDist = (pts[0] - pts[1]).distance;
+                    return;
+                  }
+                  if (_blocked || _drawingPointer != null) return;
+                  // لو القلم اتستعمل، الصباع لوحده ما بيكتبش (عشان كف الإيد ما يرسمش)
+                  if (_penSeen) return;
+                  startStroke(e);
+                }
+
                 void move(PointerMoveEvent e) {
+                  if (e.pointer == _drawingPointer && (isPenEvent(e) || _pointers.length < 2)) {
+                    continueStroke(e);
+                    return;
+                  }
                   if (!_pointers.containsKey(e.pointer)) return;
                   _pointers[e.pointer] = e.localPosition;
                   if (_pointers.length >= 2) {
@@ -314,19 +353,6 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
                       zoom = z;
                       shift = clampShift(focal - contentAtFocal * z, z);
                     });
-                    return;
-                  }
-                  if (_drawingPointer != e.pointer) return;
-                  // زرار القلم ممكن يتداس في نص الخط
-                  if (!_erasing && _penEraser(e)) {
-                    _erasing = true;
-                    _commitStroke();
-                  }
-                  final n = toPage(e.localPosition);
-                  if (_erasing) {
-                    _eraseAt(n);
-                  } else {
-                    setState(() => current?.add(n));
                   }
                 }
 
@@ -336,6 +362,13 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
                     _drawingPointer = null;
                     if (!_erasing) _commitStroke();
                     _erasing = false;
+                  }
+                  if (_pointers.length == 2) {
+                    final pts = _pointers.values.toList();
+                    _startZoom = zoom;
+                    _startShift = shift;
+                    _startFocal = (pts[0] + pts[1]) / 2;
+                    _startDist = (pts[0] - pts[1]).distance;
                   }
                   if (_pointers.isEmpty) _blocked = false;
                 }
