@@ -7,6 +7,7 @@ import 'package:pdfx/pdfx.dart';
 import '../main.dart';
 import '../models.dart';
 import '../reader.dart';
+import '../subset.dart';
 import '../theme.dart';
 import 'book_screen.dart';
 
@@ -35,6 +36,9 @@ class _SessionScreenState extends State<SessionScreen> {
   Timer? timer;
 
   PdfControllerPinch? pdf;
+  /// صفحات الكتاب الحقيقية اللي في ملف الجلسة (لو اتعمل ملف بصفحات الجلسة بس)
+  List<int>? subsetPages;
+  bool preparing = false;
   PageReader? reader;
   bool speaking = false;
 
@@ -84,7 +88,25 @@ class _SessionScreenState extends State<SessionScreen> {
     final path = subject.pdfPath;
     if (path != null) {
       final start = hasPages ? chunkFrom : (subject.currentPage > 0 ? subject.currentPage : 1);
-      pdf = PdfControllerPinch(document: PdfDocument.openFile(path), initialPage: start);
+      if (hasPages) {
+        // نفتح صفحات الجلسة بس
+        preparing = true;
+        final pages = studyPages;
+        buildSubsetPdf(path, pages).then((sub) {
+          if (!mounted) return;
+          setState(() {
+            preparing = false;
+            if (sub != null) {
+              subsetPages = pages;
+              pdf = PdfControllerPinch(document: PdfDocument.openFile(sub), initialPage: 1);
+            } else {
+              pdf = PdfControllerPinch(document: PdfDocument.openFile(path), initialPage: start);
+            }
+          });
+        });
+      } else {
+        pdf = PdfControllerPinch(document: PdfDocument.openFile(path), initialPage: start);
+      }
       reader = PageReader(path, path.split('/').last.replaceAll('.pdf', ''), (v) {
         if (mounted) setState(() => speaking = v);
       });
@@ -113,7 +135,10 @@ class _SessionScreenState extends State<SessionScreen> {
     final c = pdf;
     if (c == null) return hasPages ? chunkFrom : 0;
     try {
-      return c.pageListenable.value;
+      final v = c.pageListenable.value;
+      final sub = subsetPages;
+      if (sub != null) return sub[(v - 1).clamp(0, sub.length - 1).toInt()];
+      return v;
     } catch (_) {
       return chunkFrom;
     }
@@ -143,8 +168,22 @@ class _SessionScreenState extends State<SessionScreen> {
 
   void _jump(int page) {
     try {
-      pdf?.jumpToPage(page);
+      final sub = subsetPages;
+      if (sub != null) {
+        final i = sub.indexOf(page);
+        if (i >= 0) pdf?.jumpToPage(i + 1);
+      } else {
+        pdf?.jumpToPage(page);
+      }
     } catch (_) {}
+  }
+
+  /// يفتح الكتاب كله على الصفحة الحالية (لو حب يكمل بعد صفحات النهارده).
+  void _openFullBook() {
+    if (subject.pdfPath == null) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => BookScreen(subject: subject, page: currentPage > 0 ? currentPage : 1),
+    ));
   }
 
   // ---------- الأهداف الصغيرة ----------
@@ -473,6 +512,12 @@ class _SessionScreenState extends State<SessionScreen> {
                 onPressed: _openQuestions,
                 icon: const Icon(Icons.assignment_outlined),
               ),
+            if (subsetPages != null)
+              IconButton(
+                tooltip: 'افتح الكتاب كله',
+                onPressed: _openFullBook,
+                icon: const Icon(Icons.menu_book),
+              ),
             if (c != null)
               IconButton(
                 tooltip: 'وضع القراية',
@@ -511,7 +556,7 @@ class _SessionScreenState extends State<SessionScreen> {
             Expanded(
               key: const ValueKey('pdf'),
               child: c == null
-                  ? _noBook()
+                  ? (preparing ? _preparing() : _noBook())
                   : Directionality(
                       textDirection: TextDirection.ltr,
                       child: PdfViewPinch(
@@ -598,6 +643,13 @@ class _SessionScreenState extends State<SessionScreen> {
                   onPressed: () => setState(() => focusChoice = false),
                   icon: const Icon(Icons.fullscreen_exit),
                 ),
+                if (subsetPages != null)
+                  IconButton(
+                    tooltip: 'افتح الكتاب كله',
+                    color: Colors.white,
+                    onPressed: _openFullBook,
+                    icon: const Icon(Icons.menu_book),
+                  ),
                 if (store.ttsEnabled && reader != null)
                   IconButton(
                     tooltip: speaking ? 'وقّف القراية' : 'اقرالي الصفحة',
@@ -659,6 +711,17 @@ class _SessionScreenState extends State<SessionScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Text('ملاحظتك: ${subject.notes[page]}',
               maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+        ),
+      );
+
+  Widget _preparing() => const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 12),
+            Text('بجهزلك صفحات النهارده...', style: TextStyle(color: kMuted)),
+          ],
         ),
       );
 
