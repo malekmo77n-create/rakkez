@@ -104,6 +104,8 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 const _ReviewsCard(),
               ],
+              const SizedBox(height: 12),
+              const _ExamCountdown(),
               const SizedBox(height: 18),
               Row(
                 children: [
@@ -325,6 +327,136 @@ class _ReviewsCard extends StatelessWidget {
               onTap: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => SessionScreen(reviewId: r.id))),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// عدّاد الامتحانات: أقرب امتحان كبير، وبعده الباقيين، ومعاهم الصفحات اللي فاضلة.
+class _ExamCountdown extends StatelessWidget {
+  const _ExamCountdown();
+
+  @override
+  Widget build(BuildContext context) {
+    final today = dateOnly(DateTime.now());
+    final list = [
+      for (final s in store.subjects)
+        if (s.examDate != null && !dateOnly(s.examDate!).isBefore(today)) s,
+    ]..sort((a, b) => a.examDate!.compareTo(b.examDate!));
+
+    if (list.isEmpty) {
+      return Box(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: const Row(
+          children: [
+            Icon(Icons.event_outlined, color: kMuted),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text('حط مواعيد امتحاناتك من صفحة كل مادة، وهيظهرلك هنا عدّاد لكل امتحان.',
+                  style: TextStyle(color: kMuted, fontSize: 13, height: 1.5)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    int daysTo(Subject s) => dateOnly(s.examDate!).difference(today).inDays;
+    String left(int d) => d == 0 ? 'النهارده' : d == 1 ? 'بكرة' : d == 2 ? 'بعد يومين' : 'بعد $d يوم';
+
+    final first = list.first;
+    final d0 = daysTo(first);
+    return Box(
+      padding: const EdgeInsets.all(16),
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => SubjectScreen(subjectId: first.id))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.timer_outlined, color: Color(0xFFC2410C)),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('عدّاد الامتحانات', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              ),
+              Text(dateLabel(first.examDate!), style: const TextStyle(color: kMuted, fontSize: 13)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(color: first.c, borderRadius: BorderRadius.circular(18)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(d0 <= 1 ? '!' : '$d0',
+                        style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900, height: 1.1)),
+                    Text(d0 == 0 ? 'النهارده' : d0 == 1 ? 'بكرة' : 'يوم',
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('امتحان ${first.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(
+                      first.hasPlan
+                          ? (first.remainingPages == 0
+                              ? 'خلصت كل الصفحات، فاضل المراجعة'
+                              : 'فاضل ${first.remainingPages} صفحة من ${first.totalPages}')
+                          : 'لسه ما حطيتش خطة صفحات للمادة',
+                      style: const TextStyle(color: kMuted, fontSize: 13),
+                    ),
+                    if (first.hasPlan) ...[
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: first.progress,
+                          minHeight: 8,
+                          color: first.c,
+                          backgroundColor: const Color(0xFFE3E8F0),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (list.length > 1) ...[
+            const Divider(height: 24),
+            for (final s in list.skip(1).take(4))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    CircleAvatar(radius: 5, backgroundColor: s.c),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+                    if (s.hasPlan && s.remainingPages > 0)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 10),
+                        child: Text('${s.remainingPages} صفحة', style: const TextStyle(color: kMuted, fontSize: 12)),
+                      ),
+                    Text(left(daysTo(s)),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: daysTo(s) <= 3 ? kDanger : kInk,
+                        )),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
