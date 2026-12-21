@@ -1,49 +1,105 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:pdfx/pdfx.dart';
 
 import '../main.dart';
 import '../models.dart';
+import '../reader.dart';
 import '../theme.dart';
-import 'book_screen.dart';
 
+/// شاشة المذاكرة: مؤقت، الكتاب، أهداف صغيرة، تعليم الصفحات الصعبة، ملاحظات، وقراية بصوت عالي.
+/// بتشتغل لجلسة من الجدول (sessionId) أو لمراجعة سريعة (reviewId).
 class SessionScreen extends StatefulWidget {
-  final int sessionId;
-  const SessionScreen({super.key, required this.sessionId});
+  final int? sessionId;
+  final String? reviewId;
+  const SessionScreen({super.key, this.sessionId, this.reviewId});
 
   @override
   State<SessionScreen> createState() => _SessionScreenState();
 }
 
 class _SessionScreenState extends State<SessionScreen> {
-  late final Session session = store.sessionById(widget.sessionId)!;
-  late final Subject subject = store.subject(session.subjectId);
-  late int secondsLeft = session.minutes * 60;
+  Session? session;
+  ReviewItem? reviewItem;
+  late Subject subject;
+  late int fromPage;
+  late int toPage;
+  late bool isReview;
+  late int secondsLeft;
   int secondsStudied = 0;
   bool paused = false;
-  bool finished = false;
+  bool finishing = false;
   Timer? timer;
+
+  PdfControllerPinch? pdf;
+  PageReader? reader;
+  bool speaking = false;
+
+  static const chunkSize = 2;
+  int chunk = 0;
+
+  bool get hasPages => fromPage > 0 && toPage >= fromPage;
+  int get chunkCount => hasPages ? ((toPage - fromPage + 1) / chunkSize).ceil() : 0;
+  int get chunkFrom => fromPage + chunk * chunkSize;
+  int get chunkTo => (chunkFrom + chunkSize - 1).clamp(fromPage, toPage).toInt();
 
   @override
   void initState() {
     super.initState();
+    if (widget.reviewId != null) {
+      reviewItem = store.reviewById(widget.reviewId!);
+      final r = reviewItem!;
+      subject = store.subject(r.subjectId);
+      fromPage = r.fromPage;
+      toPage = r.toPage;
+      isReview = true;
+      secondsLeft = 10 * 60;
+    } else {
+      session = store.sessionById(widget.sessionId!);
+      final s = session!;
+      subject = store.subject(s.subjectId);
+      fromPage = s.fromPage;
+      toPage = s.toPage;
+      isReview = s.review;
+      secondsLeft = s.minutes * 60;
+    }
+
+    final path = subject.pdfPath;
+    if (path != null) {
+      final start = hasPages ? fromPage : (subject.currentPage > 0 ? subject.currentPage : 1);
+      pdf = PdfControllerPinch(document: PdfDocument.openFile(path), initialPage: start);
+      reader = PageReader(path, (v) {
+        if (mounted) setState(() => speaking = v);
+      });
+    }
+
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (paused || finished) return;
+      if (paused || finishing) return;
       setState(() {
         secondsLeft--;
         secondsStudied++;
       });
-      if (secondsLeft <= 0) {
-        finished = true;
-        _finish(timeUp: true);
-      }
+      if (secondsLeft <= 0) _finish(timeUp: true);
     });
   }
 
   @override
   void dispose() {
     timer?.cancel();
+    reader?.dispose();
+    pdf?.dispose();
     super.dispose();
+  }
+
+  int get currentPage {
+    final c = pdf;
+    if (c == null) return hasPages ? chunkFrom : 0;
+    try {
+      return c.pageListenable.value;
+    } catch (_) {
+      return chunkFrom;
+    }
   }
 
   String get clock {
@@ -51,47 +107,216 @@ class _SessionScreenState extends State<SessionScreen> {
     return '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
+  String get pagesText {
+    if (!hasPages) return 'مذاكرة ومراجعة حرة';
+    return '${isReview ? 'مراجعة ' : ''}صفحة $fromPage لـ $toPage';
+  }
+
+  int get minutesStudied {
+    final m = (secondsStudied / 60).ceil();
+    return m < 1 ? 1 : (m > 600 ? 600 : m);
+  }
+
+  void _jump(int page) {
+    try {
+      pdf?.jumpToPage(page);
+    } catch (_) {}
+  }
+
+  // ---------- الأهداف الصغيرة ----------
+
+  Future<void> _chunkDone() async {
+    final a = chunkFrom, b = chunkTo;
+    final range = a == b ? 'صفحة $a' : 'صفحة $a و$b';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('غمّض عينك دقيقة'),
+        content: Text('قول بصوتك أهم 3 حاجات فهمتها من $range، من غير ما تبص في الكتاب.\n\nفاكرهم؟'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('محتاج أعيد')),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('فاكر كويس'),
+          ),
+        ],
+      ),
+    );
+    if (ok == null || !mounted) return;
+    if (!ok) {
+      _jump(a);
+      return;
+    }
+    if (chunk < chunkCount - 1) {
+      setState(() => chunk++);
+      _jump(chunkFrom);
+    } else {
+      setState(() => chunk = chunkCount);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('خلصت كل أجزاء الجلسة! دوس «خلصت الجلسة»')),
+      );
+    }
+  }
+
+  // ---------- أدوات الصفحة ----------
+
+  Future<void> _toggleHard() async {
+    final p = currentPage;
+    if (p < 1) return;
+    await store.toggleHardPage(subject, p);
+    if (!mounted) return;
+    setState(() {});
+    final on = subject.hardPages.contains(p);
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(on ? 'صفحة $p اتعلّمت إنها صعبة، وهتلاقيها في كشكول الصعب' : 'شيلت علامة صعبة من صفحة $p'),
+    ));
+  }
+
+  Future<void> _note() async {
+    final p = currentPage;
+    if (p < 1) return;
+    final ctrl = TextEditingController(text: subject.notes[p] ?? '');
+    final text = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('ملاحظة على صفحة $p'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLines: 5,
+          minLines: 2,
+          decoration: const InputDecoration(hintText: 'اكتب اللي عايز تفتكره...'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('رجوع')),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+            onPressed: () => Navigator.pop(c, ctrl.text),
+            child: const Text('احفظ'),
+          ),
+        ],
+      ),
+    );
+    if (text == null) return;
+    await store.setNote(subject, p, text);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _speak() async {
+    final r = reader;
+    if (r == null) return;
+    if (speaking) {
+      await r.stop();
+      return;
+    }
+    final ok = await r.speak(currentPage, store.ttsRate);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('الصفحة دي متصورة صورة، فمفيهاش كلام أقدر أقراه.'),
+      ));
+    }
+  }
+
+  // ---------- إنهاء الجلسة ----------
+
   Future<void> _finish({bool timeUp = false}) async {
-    final wasPaused = paused;
-    paused = true;
-    final pagesQ = session.hasPages ? 'خلصت ${session.pagesText}؟' : 'خلصت اللي كنت عايز تذاكره؟';
+    if (finishing) return;
+    finishing = true;
+    await reader?.stop();
+    if (!mounted) return;
+
+    if (isReview && reviewItem != null) {
+      await _finishReview(timeUp);
+      return;
+    }
+
+    final q = !hasPages
+        ? 'خلصت اللي كنت عايز تذاكره؟'
+        : isReview
+            ? 'راجعت $pagesText؟'
+            : 'خلصت $pagesText؟';
     final done = await showDialog<bool>(
       context: context,
       barrierDismissible: !timeUp,
       builder: (c) => AlertDialog(
         title: Text(timeUp ? 'الوقت خلص! برافو' : 'تخلص الجلسة؟'),
-        content: Text('$pagesQ\nلو لسه، الصفحات اللي فاضلة هتتنقل للجلسة الجاية.'),
+        content: Text(isReview ? q : '$q\nلو لسه، الصفحات اللي فاضلة هتتنقل للجلسة الجاية.'),
         actions: [
-          if (!timeUp) TextButton(onPressed: () => Navigator.pop(c), child: const Text('كمّل مذاكرة')),
+          if (!timeUp) TextButton(onPressed: () => Navigator.pop(c), child: const Text('كمّل')),
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('لسه')),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('أيوه خلصت'),
+            child: const Text('أيوه'),
           ),
         ],
       ),
     );
     if (done == null) {
-      finished = false;
-      paused = wasPaused;
+      finishing = false;
       return;
     }
     timer?.cancel();
-    await store.completeSession(session,
-        finishedPages: done, minutesStudied: (secondsStudied / 60).ceil().clamp(1, 600).toInt());
+    await store.completeSession(session!, finishedPages: done, minutesStudied: minutesStudied);
     if (!mounted) return;
-    await _askCards();
+    if (!isReview) await _askCards();
     if (!mounted) return;
+    await _breakDialog(done ? 15 : 10,
+        extra: done && hasPages && !isReview ? 'الصفحات دي هترجعلك في مراجعة سريعة بكرة.' : null);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _finishReview(bool timeUp) async {
+    final remembered = await showDialog<bool>(
+      context: context,
+      barrierDismissible: !timeUp,
+      builder: (c) => AlertDialog(
+        title: Text(timeUp ? 'وقت المراجعة خلص' : 'خلصت المراجعة؟'),
+        content: Text('فاكر ${reviewItem!.pagesText} كويس؟'),
+        actions: [
+          if (!timeUp) TextButton(onPressed: () => Navigator.pop(c), child: const Text('كمّل')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('نسيت حاجات')),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('فاكر كويس'),
+          ),
+        ],
+      ),
+    );
+    if (remembered == null) {
+      finishing = false;
+      return;
+    }
+    timer?.cancel();
+    final r = reviewItem!;
+    await store.completeReview(r, remembered: remembered, minutesStudied: minutesStudied);
+    if (!mounted) return;
+    String next;
+    if (!remembered) {
+      next = 'هترجعلك بكرة تاني.';
+    } else if (store.reviewById(r.id) == null) {
+      next = 'خلاص اتحفظت! مش هترجعلك تاني.';
+    } else {
+      final n = DateTime.now();
+      final days = DateTime(r.due.year, r.due.month, r.due.day).difference(DateTime(n.year, n.month, n.day)).inDays;
+      next = 'هترجعلك بعد $days يوم.';
+    }
+    await _breakDialog(5, extra: next);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _breakDialog(int pts, {String? extra}) async {
     await showDialog(
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('خد راحة 5 دقايق'),
-        content: Text('كسبت ${done ? 15 : 10} نقطة. قوم اشرب مية وحرّك رجلك شوية.'),
+        content: Text('كسبت $pts نقطة. قوم اشرب مية وحرّك رجلك شوية.${extra != null ? '\n\n$extra' : ''}'),
         actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
       ),
     );
-    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _askCards() async {
@@ -137,8 +362,14 @@ class _SessionScreenState extends State<SessionScreen> {
     );
   }
 
+  // ---------- الشاشة ----------
+
   @override
   Widget build(BuildContext context) {
+    final c = pdf;
+    final page = currentPage;
+    final hard = subject.hardPages.contains(page);
+    final noted = subject.notes.containsKey(page);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -152,52 +383,73 @@ class _SessionScreenState extends State<SessionScreen> {
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(subject.name),
-              Text(session.pagesText, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+              Text(isReview ? 'مراجعة ${subject.name}' : subject.name),
+              Text(pagesText, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
             ],
           ),
           actions: [
+            if (store.ttsEnabled && reader != null)
+              IconButton(
+                tooltip: speaking ? 'وقّف القراية' : 'اقرالي الصفحة',
+                onPressed: _speak,
+                icon: Icon(speaking ? Icons.stop_circle_outlined : Icons.volume_up),
+              ),
             Padding(
-              padding: const EdgeInsets.only(left: 16),
+              padding: const EdgeInsets.only(left: 16, right: 4),
               child: Text(clock,
                   style: const TextStyle(
-                      fontSize: 24, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+                      fontSize: 22, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
             ),
           ],
         ),
-        body: subject.pdfPath != null
-            ? BookView(path: subject.pdfPath!, page: session.hasPages ? session.fromPage : subject.currentPage)
-            : Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.menu_book, size: 64, color: subject.c),
-                      const SizedBox(height: 12),
-                      Text(clock, style: const TextStyle(fontSize: 56, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 8),
-                      const Text('ذاكر من كتابك الورق. تقدر ترفع الكتاب PDF من صفحة المادة.',
-                          textAlign: TextAlign.center, style: TextStyle(color: kMuted, fontSize: 15)),
-                    ],
-                  ),
-                ),
-              ),
+        body: Column(
+          children: [
+            if (hasPages) _goalBanner(),
+            if (noted) _noteBanner(page),
+            Expanded(
+              child: c == null
+                  ? _noBook()
+                  : Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: PdfViewPinch(
+                        controller: c,
+                        onPageChanged: (_) {
+                          if (speaking) reader?.stop();
+                          setState(() {});
+                        },
+                      ),
+                    ),
+            ),
+          ],
+        ),
         bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: Container(
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
             child: Row(
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => setState(() => paused = !paused),
-                    icon: Icon(paused ? Icons.play_arrow : Icons.pause),
-                    label: Text(paused ? 'كمّل' : 'وقفة'),
+                if (c != null) ...[
+                  _tool(
+                    icon: hard ? Icons.flag : Icons.outlined_flag,
+                    label: 'صعبة',
+                    color: hard ? kDanger : kMuted,
+                    onTap: _toggleHard,
                   ),
+                  _tool(
+                    icon: noted ? Icons.sticky_note_2 : Icons.sticky_note_2_outlined,
+                    label: 'ملاحظة',
+                    color: noted ? const Color(0xFFA16207) : kMuted,
+                    onTap: _note,
+                  ),
+                ],
+                _tool(
+                  icon: paused ? Icons.play_arrow : Icons.pause,
+                  label: paused ? 'كمّل' : 'وقفة',
+                  color: kMuted,
+                  onTap: () => setState(() => paused = !paused),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 6),
                 Expanded(
-                  flex: 2,
                   child: FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: subject.c, minimumSize: const Size.fromHeight(48)),
                     onPressed: () => _finish(),
@@ -207,6 +459,75 @@ class _SessionScreenState extends State<SessionScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _goalBanner() {
+    final allDone = chunk >= chunkCount;
+    final range = chunkFrom == chunkTo ? 'صفحة $chunkFrom' : 'صفحة $chunkFrom و$chunkTo';
+    return Container(
+      width: double.infinity,
+      color: subject.c.withAlpha(25),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      child: Row(
+        children: [
+          Icon(allDone ? Icons.check_circle : Icons.flag_circle, color: subject.c),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              allDone ? 'خلصت كل الأجزاء، برافو!' : 'الجزء ${chunk + 1} من $chunkCount: اقرا $range وافهمهم',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+          ),
+          if (!allDone) TextButton(onPressed: _chunkDone, child: const Text('خلصت الجزء')),
+        ],
+      ),
+    );
+  }
+
+  Widget _noteBanner(int page) => InkWell(
+        onTap: _note,
+        child: Container(
+          width: double.infinity,
+          color: const Color(0xFFFFF4D6),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text('ملاحظتك: ${subject.notes[page]}',
+              maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+        ),
+      );
+
+  Widget _noBook() => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.menu_book, size: 64, color: subject.c),
+              const SizedBox(height: 12),
+              Text(clock, style: const TextStyle(fontSize: 56, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              const Text('ذاكر من كتابك الورق. تقدر ترفع الكتاب PDF من صفحة المادة.',
+                  textAlign: TextAlign.center, style: TextStyle(color: kMuted, fontSize: 15)),
+            ],
+          ),
+        ),
+      );
+
+  Widget _tool({required IconData icon, required String label, required Color color, required VoidCallback onTap}) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: SizedBox(
+        width: 58,
+        height: 52,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color),
+            Text(label, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
+          ],
         ),
       ),
     );

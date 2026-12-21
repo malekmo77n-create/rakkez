@@ -39,7 +39,13 @@ class Notif {
     } catch (_) {}
   }
 
-  static const _details = NotificationDetails(
+  static const _actions = [
+    AndroidNotificationAction('start', 'أذاكر دلوقتي', showsUserInterface: true),
+    AndroidNotificationAction('later', 'ميعاد تاني', showsUserInterface: true),
+    AndroidNotificationAction('cancel', 'إلغاء', showsUserInterface: true),
+  ];
+
+  static const _withSound = NotificationDetails(
     android: AndroidNotificationDetails(
       'study_sessions',
       'مواعيد المذاكرة',
@@ -47,11 +53,21 @@ class Notif {
       importance: Importance.max,
       priority: Priority.high,
       category: AndroidNotificationCategory.reminder,
-      actions: [
-        AndroidNotificationAction('start', 'أذاكر دلوقتي', showsUserInterface: true),
-        AndroidNotificationAction('later', 'ميعاد تاني', showsUserInterface: true),
-        AndroidNotificationAction('cancel', 'إلغاء', showsUserInterface: true),
-      ],
+      actions: _actions,
+    ),
+  );
+
+  static const _silent = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'study_sessions_silent',
+      'مواعيد المذاكرة (من غير صوت)',
+      channelDescription: 'تنبيه صامت وقت كل جلسة مذاكرة',
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: false,
+      enableVibration: false,
+      category: AndroidNotificationCategory.reminder,
+      actions: _actions,
     ),
   );
 
@@ -68,7 +84,7 @@ class Notif {
           'وقت ${subj.name}',
           '${s.pagesText} · ${s.minutes} دقيقة',
           tz.TZDateTime.from(s.start, tz.local),
-          _details,
+          store.notifSound ? _withSound : _silent,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           payload: '${s.id}',

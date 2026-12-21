@@ -136,14 +136,15 @@ Future<void> addCardDialog(BuildContext context) async {
 
 class ReviewScreen extends StatefulWidget {
   final String? subjectId;
-  const ReviewScreen({super.key, this.subjectId});
+  final List<Flashcard>? cards;
+  const ReviewScreen({super.key, this.subjectId, this.cards});
 
   @override
   State<ReviewScreen> createState() => _ReviewScreenState();
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
-  late final List<Flashcard> queue = store.dueCards(widget.subjectId)..shuffle();
+  late final List<Flashcard> queue = [...(widget.cards ?? store.dueCards(widget.subjectId))]..shuffle();
   int index = 0;
   bool showAnswer = false;
 

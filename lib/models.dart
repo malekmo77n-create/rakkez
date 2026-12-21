@@ -15,6 +15,8 @@ class Subject {
   int pagesPerSession;
   DateTime? targetDate;
   DateTime? examDate;
+  Set<int> hardPages;
+  Map<int, String> notes;
 
   Subject({
     required this.id,
@@ -31,7 +33,13 @@ class Subject {
     this.pagesPerSession = 0,
     this.targetDate,
     this.examDate,
-  });
+    Set<int>? hardPages,
+    Map<int, String>? notes,
+  })  : hardPages = hardPages ?? {},
+        notes = notes ?? {};
+
+  /// كام صفحة اتذاكرت لحد دلوقتي (عشان المراجعة).
+  int get studiedTo => hasPlan ? (currentPage - 1).clamp(fromPage - 1, toPage) : 0;
 
   Color get c => Color(color);
   bool get hasPlan => toPage > 0 && fromPage > 0 && toPage >= fromPage;
@@ -57,6 +65,8 @@ class Subject {
         'pagesPerSession': pagesPerSession,
         'targetDate': targetDate?.toIso8601String(),
         'examDate': examDate?.toIso8601String(),
+        'hardPages': hardPages.toList(),
+        'notes': notes.map((k, v) => MapEntry('$k', v)),
       };
 
   factory Subject.fromJson(Map<String, dynamic> j) => Subject(
@@ -74,6 +84,8 @@ class Subject {
         pagesPerSession: j['pagesPerSession'] ?? 0,
         targetDate: j['targetDate'] != null ? DateTime.parse(j['targetDate']) : null,
         examDate: j['examDate'] != null ? DateTime.parse(j['examDate']) : null,
+        hardPages: Set<int>.from((j['hardPages'] as List? ?? []).map((e) => e as int)),
+        notes: (j['notes'] as Map? ?? {}).map((k, v) => MapEntry(int.parse('$k'), '$v')),
       );
 }
 
@@ -93,6 +105,7 @@ class Session {
   String status; // planned, done, cancelled, missed
   int fromPage;
   int toPage;
+  bool review;
 
   Session({
     required this.id,
@@ -102,11 +115,15 @@ class Session {
     this.status = 'planned',
     this.fromPage = 0,
     this.toPage = 0,
+    this.review = false,
   });
 
   DateTime get end => start.add(Duration(minutes: minutes));
   bool get hasPages => fromPage > 0 && toPage >= fromPage;
-  String get pagesText => hasPages ? 'صفحة $fromPage لـ $toPage' : 'مذاكرة ومراجعة حرة';
+  String get pagesText {
+    if (!hasPages) return 'مذاكرة ومراجعة حرة';
+    return review ? 'مراجعة صفحة $fromPage لـ $toPage' : 'صفحة $fromPage لـ $toPage';
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -116,6 +133,7 @@ class Session {
         'status': status,
         'fromPage': fromPage,
         'toPage': toPage,
+        'review': review,
       };
 
   factory Session.fromJson(Map<String, dynamic> j) => Session(
@@ -126,6 +144,7 @@ class Session {
         status: j['status'] ?? 'planned',
         fromPage: j['fromPage'] ?? 0,
         toPage: j['toPage'] ?? 0,
+        review: j['review'] ?? false,
       );
 }
 
@@ -136,6 +155,7 @@ class Flashcard {
   String back;
   DateTime due;
   int interval;
+  int lapses;
 
   Flashcard({
     required this.id,
@@ -144,6 +164,7 @@ class Flashcard {
     required this.back,
     required this.due,
     this.interval = 0,
+    this.lapses = 0,
   });
 
   Map<String, dynamic> toJson() => {
@@ -153,6 +174,7 @@ class Flashcard {
         'back': back,
         'due': due.toIso8601String(),
         'interval': interval,
+        'lapses': lapses,
       };
 
   factory Flashcard.fromJson(Map<String, dynamic> j) => Flashcard(
@@ -162,6 +184,7 @@ class Flashcard {
         back: j['back'],
         due: DateTime.parse(j['due']),
         interval: j['interval'] ?? 0,
+        lapses: j['lapses'] ?? 0,
       );
 }
 
@@ -181,5 +204,44 @@ class StudyLog {
         subjectId: j['subjectId'],
         minutes: j['minutes'] ?? 0,
         pages: j['pages'] ?? 0,
+      );
+}
+
+/// مراجعة سريعة لصفحات اتذاكرت قبل كده، بترجع بعد 1 و3 و7 و14 يوم.
+class ReviewItem {
+  final String id;
+  final String subjectId;
+  final int fromPage;
+  final int toPage;
+  DateTime due;
+  int step;
+
+  ReviewItem({
+    required this.id,
+    required this.subjectId,
+    required this.fromPage,
+    required this.toPage,
+    required this.due,
+    this.step = 0,
+  });
+
+  String get pagesText => 'صفحة $fromPage لـ $toPage';
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'subjectId': subjectId,
+        'fromPage': fromPage,
+        'toPage': toPage,
+        'due': due.toIso8601String(),
+        'step': step,
+      };
+
+  factory ReviewItem.fromJson(Map<String, dynamic> j) => ReviewItem(
+        id: j['id'],
+        subjectId: j['subjectId'],
+        fromPage: j['fromPage'],
+        toPage: j['toPage'],
+        due: DateTime.parse(j['due']),
+        step: j['step'] ?? 0,
       );
 }

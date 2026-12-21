@@ -53,6 +53,13 @@ class AppStore extends ChangeNotifier {
   int streak = 0;
   String? lastStudyDay;
   int nextId = 1;
+  List<ReviewItem> reviews = [];
+  bool ttsEnabled = true;
+  double ttsRate = 0.45;
+  bool notifSound = true;
+
+  /// بعد كام يوم المراجعة ترجع، خطوة بخطوة.
+  static const reviewDays = [1, 3, 7, 14];
 
   static const _key = 'rakkez_state_v1';
 
@@ -82,6 +89,10 @@ class AppStore extends ChangeNotifier {
         streak = j['streak'] ?? 0;
         lastStudyDay = j['lastStudyDay'];
         nextId = j['nextId'] ?? 1;
+        reviews = (j['reviews'] as List? ?? []).map((e) => ReviewItem.fromJson(e)).toList();
+        ttsEnabled = j['ttsEnabled'] ?? true;
+        ttsRate = (j['ttsRate'] as num?)?.toDouble() ?? 0.45;
+        notifSound = j['notifSound'] ?? true;
       } catch (_) {
         // لو البيانات بايظة نبدأ من الأول
       }
@@ -105,6 +116,10 @@ class AppStore extends ChangeNotifier {
         'streak': streak,
         'lastStudyDay': lastStudyDay,
         'nextId': nextId,
+        'reviews': reviews.map((r) => r.toJson()).toList(),
+        'ttsEnabled': ttsEnabled,
+        'ttsRate': ttsRate,
+        'notifSound': notifSound,
       }),
     );
   }
@@ -222,14 +237,26 @@ class AppStore extends ChangeNotifier {
       final planned = sessions.where((s) => s.subjectId == subj.id && s.status == 'planned').toList()
         ..sort((a, b) => a.start.compareTo(b.start));
       var p = subj.currentPage;
+      // لما الصفحات الجديدة تخلص، الجلسات الباقية بتبقى مراجعة شاملة للي اتذاكر
+      final studiedTo = subj.studiedTo;
+      final chunk = max(4, subj.pagesPerSession * 2);
+      var r = subj.fromPage;
       for (final s in planned) {
         if (subj.hasPlan && subj.pagesPerSession > 0 && p <= subj.toPage) {
           s.fromPage = p;
           s.toPage = min(p + subj.pagesPerSession - 1, subj.toPage);
+          s.review = false;
           p = s.toPage + 1;
+        } else if (subj.hasPlan && studiedTo >= subj.fromPage) {
+          if (r > studiedTo) r = subj.fromPage;
+          s.fromPage = r;
+          s.toPage = min(r + chunk - 1, studiedTo);
+          s.review = true;
+          r = s.toPage + 1;
         } else {
           s.fromPage = 0;
           s.toPage = 0;
+          s.review = false;
         }
       }
     }
@@ -301,9 +328,16 @@ class AppStore extends ChangeNotifier {
   Future<void> completeSession(Session s, {required bool finishedPages, required int minutesStudied}) async {
     final subj = subject(s.subjectId);
     var pages = 0;
-    if (finishedPages && s.hasPages) {
+    if (finishedPages && s.hasPages && !s.review) {
       pages = s.toPage - s.fromPage + 1;
       subj.currentPage = s.toPage + 1;
+      reviews.add(ReviewItem(
+        id: '${DateTime.now().microsecondsSinceEpoch}',
+        subjectId: s.subjectId,
+        fromPage: s.fromPage,
+        toPage: s.toPage,
+        due: dateOnly(DateTime.now()).add(const Duration(days: 1)),
+      ));
     }
     s.status = 'done';
     logs.add(StudyLog(date: DateTime.now(), subjectId: s.subjectId, minutes: minutesStudied, pages: pages));
@@ -339,6 +373,78 @@ class AppStore extends ChangeNotifier {
     await _commit();
   }
 
+  // ---------- المراجعات ----------
+
+  List<ReviewItem> get dueReviews {
+    final end = dateOnly(DateTime.now()).add(const Duration(days: 1));
+    final list = reviews.where((r) => r.due.isBefore(end)).toList()..sort((a, b) => a.due.compareTo(b.due));
+    return list;
+  }
+
+  ReviewItem? reviewById(String id) {
+    for (final r in reviews) {
+      if (r.id == id) return r;
+    }
+    return null;
+  }
+
+  Future<void> completeReview(ReviewItem r, {required bool remembered, required int minutesStudied}) async {
+    final today = dateOnly(DateTime.now());
+    if (remembered) {
+      r.step++;
+      if (r.step >= reviewDays.length) {
+        reviews.remove(r);
+      } else {
+        r.due = today.add(Duration(days: reviewDays[r.step]));
+      }
+    } else {
+      r.step = 0;
+      r.due = today.add(const Duration(days: 1));
+    }
+    logs.add(StudyLog(date: DateTime.now(), subjectId: r.subjectId, minutes: minutesStudied, pages: 0));
+    points += 5;
+    _touchStreak();
+    notifyListeners();
+    await _save();
+  }
+
+  // ---------- أدوات الجلسة ----------
+
+  Future<void> toggleHardPage(Subject s, int page) async {
+    if (!s.hardPages.remove(page)) s.hardPages.add(page);
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setNote(Subject s, int page, String text) async {
+    if (text.trim().isEmpty) {
+      s.notes.remove(page);
+    } else {
+      s.notes[page] = text.trim();
+    }
+    notifyListeners();
+    await _save();
+  }
+
+  // ---------- الإعدادات ----------
+
+  Future<void> setTts(bool v) async {
+    ttsEnabled = v;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setTtsRate(double v) async {
+    ttsRate = v;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setNotifSound(bool v) async {
+    notifSound = v;
+    await _commit();
+  }
+
   // ---------- البطاقات ----------
 
   Future<void> addCard(String subjectId, String front, String back) async {
@@ -370,6 +476,7 @@ class AppStore extends ChangeNotifier {
   Future<void> reviewCard(Flashcard c, int grade) async {
     if (grade == 0) {
       c.interval = 1;
+      c.lapses++;
     } else if (grade == 1) {
       c.interval = max(2, c.interval * 2);
     } else {

@@ -5,6 +5,8 @@ import '../models.dart';
 import '../session_actions.dart';
 import '../store.dart';
 import '../theme.dart';
+import 'session_screen.dart';
+import 'settings_screen.dart';
 import 'subject_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -54,10 +56,20 @@ class HomeScreen extends StatelessWidget {
                     bg: const Color(0xFFE6ECFB),
                     fg: const Color(0xFF1A3FA8),
                   ),
+                  IconButton(
+                    tooltip: 'الإعدادات',
+                    onPressed: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                    icon: const Icon(Icons.settings_outlined),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
               if (next != null) _NextCard(session: next) else _EmptyNext(onOpenSchedule: onOpenSchedule),
+              if (store.dueReviews.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const _ReviewsCard(),
+              ],
               const SizedBox(height: 18),
               Row(
                 children: [
@@ -238,6 +250,48 @@ class _SubjectCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ReviewsCard extends StatelessWidget {
+  const _ReviewsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final due = store.dueReviews;
+    return Box(
+      color: const Color(0xFFFFF4D6),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.replay, color: Color(0xFF8A5A00)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('مراجعات النهارده (${due.length})',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF5C3D00))),
+              ),
+            ],
+          ),
+          const Text('10 دقايق لكل واحدة، عشان اللي ذاكرته ما يتنسيش.',
+              style: TextStyle(fontSize: 13, color: Color(0xFF7A5200))),
+          const SizedBox(height: 6),
+          for (final r in due.take(5))
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: CircleAvatar(radius: 6, backgroundColor: store.subject(r.subjectId).c),
+              title: Text(store.subject(r.subjectId).name, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(r.pagesText),
+              trailing: const Icon(Icons.play_circle_fill, color: Color(0xFF8A5A00)),
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => SessionScreen(reviewId: r.id))),
+            ),
+        ],
       ),
     );
   }

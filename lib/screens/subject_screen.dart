@@ -11,6 +11,7 @@ import '../store.dart';
 import '../theme.dart';
 import 'book_screen.dart';
 import 'cards_screen.dart';
+import 'notebook_screen.dart';
 
 class SubjectScreen extends StatefulWidget {
   final String subjectId;
@@ -309,6 +310,23 @@ class _SubjectScreenState extends State<SubjectScreen> {
                     onPressed: _save,
                     child: const Text('احفظ الخطة'),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Box(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => NotebookScreen(subjectId: s.id))),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  const Icon(Icons.flag, color: kDanger),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                        'كشكول الصعب (${s.hardPages.length} صفحة · ${s.notes.length} ملاحظة)',
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  ),
+                  const Icon(Icons.chevron_left),
                 ],
               ),
             ),
