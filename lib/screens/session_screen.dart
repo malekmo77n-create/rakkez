@@ -39,10 +39,20 @@ class _SessionScreenState extends State<SessionScreen> {
   static const chunkSize = 2;
   int chunk = 0;
 
-  bool get hasPages => fromPage > 0 && toPage >= fromPage;
-  int get chunkCount => hasPages ? ((toPage - fromPage + 1) / chunkSize).ceil() : 0;
-  int get chunkFrom => fromPage + chunk * chunkSize;
-  int get chunkTo => (chunkFrom + chunkSize - 1).clamp(fromPage, toPage).toInt();
+  bool get hasPages => fromPage > 0 && toPage >= fromPage && studyPages.isNotEmpty;
+  List<int> get studyPages => fromPage > 0 ? subject.studyPagesIn(fromPage, toPage) : const [];
+  int get chunkCount => hasPages ? (studyPages.length / chunkSize).ceil() : 0;
+  int get chunkFrom {
+    final l = studyPages;
+    if (l.isEmpty) return fromPage;
+    return l[(chunk * chunkSize).clamp(0, l.length - 1).toInt()];
+  }
+
+  int get chunkTo {
+    final l = studyPages;
+    if (l.isEmpty) return fromPage;
+    return l[(chunk * chunkSize + chunkSize - 1).clamp(0, l.length - 1).toInt()];
+  }
 
   @override
   void initState() {
@@ -67,7 +77,7 @@ class _SessionScreenState extends State<SessionScreen> {
 
     final path = subject.pdfPath;
     if (path != null) {
-      final start = hasPages ? fromPage : (subject.currentPage > 0 ? subject.currentPage : 1);
+      final start = hasPages ? chunkFrom : (subject.currentPage > 0 ? subject.currentPage : 1);
       pdf = PdfControllerPinch(document: PdfDocument.openFile(path), initialPage: start);
       reader = PageReader(path, path.split('/').last.replaceAll('.pdf', ''), (v) {
         if (mounted) setState(() => speaking = v);
@@ -171,6 +181,21 @@ class _SessionScreenState extends State<SessionScreen> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(on ? 'صفحة $p اتعلّمت إنها صعبة، وهتلاقيها في كشكول الصعب' : 'شيلت علامة صعبة من صفحة $p'),
+    ));
+  }
+
+  Future<void> _toggleSkip() async {
+    final p = currentPage;
+    if (p < 1) return;
+    await store.toggleSkipPage(subject, p);
+    if (!mounted) return;
+    setState(() {});
+    final on = subject.skipPages.contains(p);
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(on
+          ? 'صفحة $p بقت صفحة أسئلة، ومش هتدخل في المذاكرة ولا المراجعة'
+          : 'صفحة $p رجعت صفحة مذاكرة'),
     ));
   }
 
@@ -441,6 +466,12 @@ class _SessionScreenState extends State<SessionScreen> {
                     label: 'صعبة',
                     color: hard ? kDanger : kMuted,
                     onTap: _toggleHard,
+                  ),
+                  _tool(
+                    icon: subject.skipPages.contains(page) ? Icons.quiz : Icons.quiz_outlined,
+                    label: 'أسئلة',
+                    color: subject.skipPages.contains(page) ? kPrimary : kMuted,
+                    onTap: _toggleSkip,
                   ),
                   _tool(
                     icon: noted ? Icons.sticky_note_2 : Icons.sticky_note_2_outlined,

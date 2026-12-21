@@ -103,6 +103,64 @@ class _SubjectScreenState extends State<SubjectScreen> {
     if (mounted) setState(() => loading = false);
   }
 
+  Future<void> _addSkipRange() async {
+    final a = TextEditingController();
+    final b = TextEditingController();
+    final res = await showDialog<(int, int)>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('صفحات أسئلة'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('لو صفحة واحدة، اكتبها في الخانتين.', style: TextStyle(color: kMuted)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: a,
+                    autofocus: true,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'من صفحة'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: b,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'لصفحة'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('رجوع')),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+            onPressed: () {
+              final x = int.tryParse(a.text);
+              final y = int.tryParse(b.text) ?? x;
+              if (x == null || y == null || x < 1 || y < x) return;
+              Navigator.pop(c, (x, y));
+            },
+            child: const Text('ضيف'),
+          ),
+        ],
+      ),
+    );
+    if (res == null) return;
+    final next = {...s.skipPages};
+    for (var p = res.$1; p <= res.$2; p++) {
+      next.add(p);
+    }
+    await store.setSkipPages(s, next);
+    if (mounted) setState(() {});
+  }
+
   void _error(String msg) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 6)));
@@ -144,7 +202,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
   @override
   Widget build(BuildContext context) {
     final perWeek = store.sessionsPerWeek(s.id);
-    final pages = (from > 0 && to >= from) ? to - from + 1 : 0;
+    final pages = (from > 0 && to >= from) ? s.countStudy(from, to) : 0;
     final sessions = store.totalSessionsUntilTarget(s, perWeek: perWeek, target: target);
     final perSession = sessions > 0 && pages > 0 ? (pages / sessions).ceil() : 0;
     const priorities = ['قليل', 'عادي', 'تركيز عالي'];
@@ -310,6 +368,53 @@ class _SubjectScreenState extends State<SubjectScreen> {
                     onPressed: _save,
                     child: const Text('احفظ الخطة'),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Box(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.quiz, color: kPrimary),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text('صفحات الأسئلة والتمارين',
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                      ),
+                      TextButton.icon(
+                        onPressed: _addSkipRange,
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text('ضيف'),
+                      ),
+                    ],
+                  ),
+                  const Text('الصفحات دي مش هتدخل في جلسات المذاكرة ولا المراجعة.',
+                      style: TextStyle(fontSize: 13, color: kMuted)),
+                  const SizedBox(height: 8),
+                  if (s.skipRanges.isEmpty)
+                    const Text('مفيش لسه. ضيفها هنا، أو علّم عليها وإنت بتذاكر بزرار «أسئلة».',
+                        style: TextStyle(fontSize: 13, color: kMuted))
+                  else
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final r in s.skipRanges)
+                          InputChip(
+                            label: Text(r.$1 == r.$2 ? 'صفحة ${r.$1}' : 'صفحة ${r.$1} لـ ${r.$2}'),
+                            onDeleted: () async {
+                              final next = {...s.skipPages}..removeWhere((p) => p >= r.$1 && p <= r.$2);
+                              await store.setSkipPages(s, next);
+                              setState(() {});
+                            },
+                            backgroundColor: const Color(0xFFE6ECFB),
+                            side: BorderSide.none,
+                          ),
+                      ],
+                    ),
                 ],
               ),
             ),

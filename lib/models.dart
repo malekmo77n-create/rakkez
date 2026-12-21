@@ -17,6 +17,7 @@ class Subject {
   DateTime? examDate;
   Set<int> hardPages;
   Map<int, String> notes;
+  Set<int> skipPages; // صفحات أسئلة وتمارين مش بتدخل في المذاكرة
 
   Subject({
     required this.id,
@@ -35,19 +36,49 @@ class Subject {
     this.examDate,
     Set<int>? hardPages,
     Map<int, String>? notes,
+    Set<int>? skipPages,
   })  : hardPages = hardPages ?? {},
-        notes = notes ?? {};
+        notes = notes ?? {},
+        skipPages = skipPages ?? {};
+
+  bool isStudyPage(int p) => !skipPages.contains(p);
+
+  /// عدد صفحات المذاكرة (من غير صفحات الأسئلة) من a لـ b.
+  int countStudy(int a, int b) {
+    var n = 0;
+    for (var p = a; p <= b; p++) {
+      if (isStudyPage(p)) n++;
+    }
+    return n;
+  }
+
+  /// صفحات المذاكرة بس جوه مدى معين.
+  List<int> studyPagesIn(int a, int b) => [for (var p = a; p <= b; p++) if (isStudyPage(p)) p];
+
+  /// صفحات الأسئلة متجمعة في مجموعات متتالية زي 15–19.
+  List<(int, int)> get skipRanges {
+    final list = skipPages.toList()..sort();
+    final out = <(int, int)>[];
+    for (final p in list) {
+      if (out.isNotEmpty && out.last.$2 == p - 1) {
+        out[out.length - 1] = (out.last.$1, p);
+      } else {
+        out.add((p, p));
+      }
+    }
+    return out;
+  }
 
   /// كام صفحة اتذاكرت لحد دلوقتي (عشان المراجعة).
   int get studiedTo => hasPlan ? (currentPage - 1).clamp(fromPage - 1, toPage) : 0;
 
   Color get c => Color(color);
   bool get hasPlan => toPage > 0 && fromPage > 0 && toPage >= fromPage;
-  int get totalPages => hasPlan ? toPage - fromPage + 1 : 0;
-  int get remainingPages => hasPlan && currentPage <= toPage ? toPage - currentPage + 1 : 0;
+  int get totalPages => hasPlan ? countStudy(fromPage, toPage) : 0;
+  int get remainingPages => hasPlan && currentPage <= toPage ? countStudy(currentPage, toPage) : 0;
   double get progress {
-    if (!hasPlan) return 0;
-    return ((currentPage - fromPage) / totalPages).clamp(0.0, 1.0);
+    if (!hasPlan || totalPages == 0) return 0;
+    return (1 - remainingPages / totalPages).clamp(0.0, 1.0);
   }
 
   Map<String, dynamic> toJson() => {
@@ -67,6 +98,7 @@ class Subject {
         'examDate': examDate?.toIso8601String(),
         'hardPages': hardPages.toList(),
         'notes': notes.map((k, v) => MapEntry('$k', v)),
+        'skipPages': skipPages.toList(),
       };
 
   factory Subject.fromJson(Map<String, dynamic> j) => Subject(
@@ -86,6 +118,7 @@ class Subject {
         examDate: j['examDate'] != null ? DateTime.parse(j['examDate']) : null,
         hardPages: Set<int>.from((j['hardPages'] as List? ?? []).map((e) => e as int)),
         notes: (j['notes'] as Map? ?? {}).map((k, v) => MapEntry(int.parse('$k'), '$v')),
+        skipPages: Set<int>.from((j['skipPages'] as List? ?? []).map((e) => e as int)),
       );
 }
 

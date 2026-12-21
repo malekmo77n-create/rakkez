@@ -236,23 +236,49 @@ class AppStore extends ChangeNotifier {
     for (final subj in subjects) {
       final planned = sessions.where((s) => s.subjectId == subj.id && s.status == 'planned').toList()
         ..sort((a, b) => a.start.compareTo(b.start));
+      // بيتخطى صفحات الأسئلة، وبيرجع (أول صفحة، آخر صفحة) لعدد n صفحة مذاكرة
+      (int, int)? take(int start, int n, int limit) {
+        var q = start;
+        while (q <= limit && !subj.isStudyPage(q)) {
+          q++;
+        }
+        if (q > limit) return null;
+        final first = q;
+        var last = q;
+        var got = 0;
+        while (q <= limit && got < n) {
+          if (subj.isStudyPage(q)) {
+            got++;
+            last = q;
+          }
+          q++;
+        }
+        return (first, last);
+      }
+
       var p = subj.currentPage;
       // لما الصفحات الجديدة تخلص، الجلسات الباقية بتبقى مراجعة شاملة للي اتذاكر
       final studiedTo = subj.studiedTo;
       final chunk = max(4, subj.pagesPerSession * 2);
       var r = subj.fromPage;
       for (final s in planned) {
-        if (subj.hasPlan && subj.pagesPerSession > 0 && p <= subj.toPage) {
-          s.fromPage = p;
-          s.toPage = min(p + subj.pagesPerSession - 1, subj.toPage);
+        final fresh = subj.hasPlan && subj.pagesPerSession > 0 && p <= subj.toPage
+            ? take(p, subj.pagesPerSession, subj.toPage)
+            : null;
+        (int, int)? rev;
+        if (fresh == null && subj.hasPlan && studiedTo >= subj.fromPage) {
+          rev = take(r, chunk, studiedTo) ?? take(subj.fromPage, chunk, studiedTo);
+        }
+        if (fresh != null) {
+          s.fromPage = fresh.$1;
+          s.toPage = fresh.$2;
           s.review = false;
-          p = s.toPage + 1;
-        } else if (subj.hasPlan && studiedTo >= subj.fromPage) {
-          if (r > studiedTo) r = subj.fromPage;
-          s.fromPage = r;
-          s.toPage = min(r + chunk - 1, studiedTo);
+          p = fresh.$2 + 1;
+        } else if (rev != null) {
+          s.fromPage = rev.$1;
+          s.toPage = rev.$2;
           s.review = true;
-          r = s.toPage + 1;
+          r = rev.$2 + 1;
         } else {
           s.fromPage = 0;
           s.toPage = 0;
@@ -414,6 +440,18 @@ class AppStore extends ChangeNotifier {
     if (!s.hardPages.remove(page)) s.hardPages.add(page);
     notifyListeners();
     await _save();
+  }
+
+  Future<void> setSkipPages(Subject s, Set<int> pages) async {
+    s.skipPages = pages;
+    _computePace(s, sessionsPerWeek(s.id));
+    await _commit();
+  }
+
+  Future<void> toggleSkipPage(Subject s, int page) async {
+    if (!s.skipPages.remove(page)) s.skipPages.add(page);
+    _computePace(s, sessionsPerWeek(s.id));
+    await _commit();
   }
 
   Future<void> setNote(Subject s, int page, String text) async {
