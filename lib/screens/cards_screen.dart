@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../drawing.dart';
 import '../main.dart';
 import '../models.dart';
 import '../theme.dart';
 
-class CardsScreen extends StatelessWidget {
+/// ألوان التقييم: صعب أحمر، متوسط أصفر، سهل أخضر.
+const gradeColors = [Color(0xFFDC2626), Color(0xFFEAB308), Color(0xFF16A34A)];
+const gradeLabels = ['صعب', 'متوسط', 'سهل'];
+
+class CardsScreen extends StatefulWidget {
   const CardsScreen({super.key});
+
+  @override
+  State<CardsScreen> createState() => _CardsScreenState();
+}
+
+class _CardsScreenState extends State<CardsScreen> {
+  final Set<String> open = {};
 
   @override
   Widget build(BuildContext context) {
@@ -44,37 +56,30 @@ class CardsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              const Row(
+                children: [
+                  _Legend(0),
+                  SizedBox(width: 12),
+                  _Legend(1),
+                  SizedBox(width: 12),
+                  _Legend(2),
+                ],
+              ),
+              const SizedBox(height: 4),
               for (final s in store.subjects) ...[
                 if (store.cards.any((c) => c.subjectId == s.id)) ...[
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 6, top: 6),
+                    padding: const EdgeInsets.only(bottom: 6, top: 10),
                     child: Text(s.name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: s.c)),
                   ),
                   for (final c in store.cards.where((c) => c.subjectId == s.id))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Box(
-                        padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(c.front, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                  Text(c.back, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: kMuted, fontSize: 13)),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'امسح البطاقة',
-                              onPressed: () => store.deleteCard(c),
-                              icon: const Icon(Icons.delete_outline, color: kMuted),
-                            ),
-                          ],
-                        ),
+                      child: _CardTile(
+                        card: c,
+                        expanded: open.contains(c.id),
+                        onTap: () => setState(() => open.contains(c.id) ? open.remove(c.id) : open.add(c.id)),
                       ),
                     ),
                 ],
@@ -93,45 +98,218 @@ class CardsScreen extends StatelessWidget {
   }
 }
 
-Future<void> addCardDialog(BuildContext context) async {
+class _Legend extends StatelessWidget {
+  final int g;
+  const _Legend(this.g);
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(radius: 5, backgroundColor: gradeColors[g]),
+          const SizedBox(width: 4),
+          Text(gradeLabels[g], style: const TextStyle(fontSize: 12, color: kMuted)),
+        ],
+      );
+}
+
+/// بطاقة في القايمة: السؤال وتحته الإجابة. لو دوست عليها الإجابة بتظهر كاملة.
+class _CardTile extends StatelessWidget {
+  final Flashcard card;
+  final bool expanded;
+  final VoidCallback onTap;
+  const _CardTile({required this.card, required this.expanded, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final g = card.grade;
+    final bar = g >= 0 && g < 3 ? gradeColors[g] : kLine;
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(color: bar, width: 6))),
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (card.front.isNotEmpty)
+                      Text(card.front, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                    if (card.frontInk.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      expanded
+                          ? InkView(card.frontInk)
+                          : SizedBox(
+                              height: 90,
+                              child: Align(alignment: AlignmentDirectional.centerStart, child: InkView(card.frontInk)),
+                            ),
+                    ],
+                    const Divider(height: 16),
+                    if (card.back.isNotEmpty)
+                      Text(
+                        card.back,
+                        maxLines: expanded ? null : 2,
+                        overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                        style: const TextStyle(color: kInk, fontSize: 14, height: 1.5),
+                      ),
+                    if (card.backInk.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      if (expanded)
+                        InkView(card.backInk)
+                      else
+                        const Text('فيها رسمة، دوس عشان تشوفها', style: TextStyle(color: kMuted, fontSize: 12)),
+                    ],
+                    if (!expanded && card.back.length > 80)
+                      const Text('دوس عشان تشوف الإجابة كاملة', style: TextStyle(color: kPrimary, fontSize: 12)),
+                    if (g >= 0 && g < 3)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: gradeColors[g].withAlpha(30),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(gradeLabels[g],
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: gradeColors[g])),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'امسح البطاقة',
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (c) => AlertDialog(
+                      title: const Text('تمسح البطاقة دي؟'),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('لأ')),
+                        TextButton(
+                            onPressed: () => Navigator.pop(c, true),
+                            child: const Text('امسح', style: TextStyle(color: kDanger))),
+                      ],
+                    ),
+                  );
+                  if (ok == true) store.deleteCard(card);
+                },
+                icon: const Icon(Icons.delete_outline, color: kMuted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// إضافة بطاقة: كلام أو رسمة (معادلات، دوائر كهربية...) للسؤال والإجابة.
+/// بيرجع true لو البطاقة اتضافت.
+Future<bool> addCardDialog(
+  BuildContext context, {
+  String? subjectId,
+  String title = 'بطاقة جديدة',
+  String cancelLabel = 'رجوع',
+}) async {
   final q = TextEditingController();
   final a = TextEditingController();
-  var subjectId = store.subjects.first.id;
-  await showDialog(
+  var sid = subjectId ?? store.subjects.first.id;
+  List<dynamic> qInk = [];
+  List<dynamic> aInk = [];
+  final added = await showDialog<bool>(
     context: context,
     builder: (c) => StatefulBuilder(
-      builder: (c, setD) => AlertDialog(
-        title: const Text('بطاقة جديدة'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DropdownButtonFormField<String>(
-              value: subjectId,
-              decoration: const InputDecoration(labelText: 'المادة'),
-              items: [for (final s in store.subjects) DropdownMenuItem(value: s.id, child: Text(s.name))],
-              onChanged: (v) => setD(() => subjectId = v ?? subjectId),
+      builder: (c, setD) {
+        Widget field(TextEditingController ctrl, String label, List<dynamic> ink, void Function(List<dynamic>) setInk) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: ctrl,
+                      decoration: InputDecoration(labelText: label),
+                      maxLines: 4,
+                      minLines: 1,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'ارسم',
+                    onPressed: () async {
+                      final r = await DrawPadScreen.open(c, label, ink);
+                      if (r != null) setD(() => setInk(r));
+                    },
+                    icon: Icon(ink.isEmpty ? Icons.draw_outlined : Icons.draw, color: kPrimary),
+                  ),
+                ],
+              ),
+              if (ink.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 90,
+                  child: Align(alignment: AlignmentDirectional.centerStart, child: InkView(ink)),
+                ),
+              ],
+            ],
+          );
+        }
+
+        return AlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (subjectId == null) ...[
+                  DropdownButtonFormField<String>(
+                    value: sid,
+                    decoration: const InputDecoration(labelText: 'المادة'),
+                    items: [for (final s in store.subjects) DropdownMenuItem(value: s.id, child: Text(s.name))],
+                    onChanged: (v) => setD(() => sid = v ?? sid),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                const Text('اكتب أو دوس على القلم وارسم', style: TextStyle(fontSize: 12, color: kMuted)),
+                const SizedBox(height: 6),
+                field(q, 'السؤال', qInk, (r) => qInk = r),
+                const SizedBox(height: 10),
+                field(a, 'الإجابة', aInk, (r) => aInk = r),
+              ],
             ),
-            const SizedBox(height: 8),
-            TextField(controller: q, decoration: const InputDecoration(labelText: 'السؤال'), maxLines: 2, minLines: 1),
-            const SizedBox(height: 8),
-            TextField(controller: a, decoration: const InputDecoration(labelText: 'الإجابة'), maxLines: 3, minLines: 1),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('رجوع')),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-            onPressed: () async {
-              if (q.text.trim().isEmpty || a.text.trim().isEmpty) return;
-              await store.addCard(subjectId, q.text.trim(), a.text.trim());
-              if (c.mounted) Navigator.pop(c);
-            },
-            child: const Text('ضيف'),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(cancelLabel)),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+              onPressed: () async {
+                final hasQ = q.text.trim().isNotEmpty || qInk.isNotEmpty;
+                final hasA = a.text.trim().isNotEmpty || aInk.isNotEmpty;
+                if (!hasQ || !hasA) return;
+                await store.addCard(sid, q.text.trim(), a.text.trim(), frontInk: qInk, backInk: aInk);
+                if (c.mounted) Navigator.pop(c, true);
+              },
+              child: const Text('ضيف'),
+            ),
+          ],
+        );
+      },
     ),
   );
+  return added ?? false;
 }
 
 class ReviewScreen extends StatefulWidget {
@@ -192,22 +370,29 @@ class _ReviewScreenState extends State<ReviewScreen> {
         Expanded(
           child: Box(
             onTap: () => setState(() => showAnswer = true),
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(subj.name, style: TextStyle(color: subj.c, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 12),
-                Text(c.front, textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.5)),
-                if (showAnswer) ...[
-                  const Divider(height: 40),
-                  Text(c.back, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.6)),
-                ] else ...[
-                  const SizedBox(height: 24),
-                  const Text('فكّر في الإجابة وبعدين دوس هنا', style: TextStyle(color: kMuted)),
+            padding: const EdgeInsets.all(20),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(subj.name, textAlign: TextAlign.center, style: TextStyle(color: subj.c, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 12),
+                  if (c.front.isNotEmpty)
+                    Text(c.front,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.5)),
+                  if (c.frontInk.isNotEmpty) ...[const SizedBox(height: 8), InkView(c.frontInk)],
+                  if (showAnswer) ...[
+                    const Divider(height: 40),
+                    if (c.back.isNotEmpty)
+                      Text(c.back, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.6)),
+                    if (c.backInk.isNotEmpty) ...[const SizedBox(height: 8), InkView(c.backInk)],
+                  ] else ...[
+                    const SizedBox(height: 24),
+                    const Text('فكّر في الإجابة وبعدين دوس هنا', textAlign: TextAlign.center, style: TextStyle(color: kMuted)),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -217,20 +402,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
         else
           Row(
             children: [
-              Expanded(child: _gradeBtn('صعب', kDanger, 0)),
-              const SizedBox(width: 8),
-              Expanded(child: _gradeBtn('متوسط', const Color(0xFFA16207), 1)),
-              const SizedBox(width: 8),
-              Expanded(child: _gradeBtn('سهل', kGood, 2)),
+              for (int g = 0; g < 3; g++) ...[
+                if (g > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: gradeColors[g],
+                      foregroundColor: g == 1 ? kInk : Colors.white,
+                    ),
+                    onPressed: () => _grade(g),
+                    child: Text(gradeLabels[g]),
+                  ),
+                ),
+              ],
             ],
           ),
       ],
     );
   }
-
-  Widget _gradeBtn(String label, Color color, int g) => FilledButton(
-        style: FilledButton.styleFrom(backgroundColor: color),
-        onPressed: () => _grade(g),
-        child: Text(label),
-      );
 }

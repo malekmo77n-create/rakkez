@@ -606,13 +606,16 @@ class AppStore extends ChangeNotifier {
 
   // ---------- البطاقات ----------
 
-  Future<void> addCard(String subjectId, String front, String back) async {
+  Future<void> addCard(String subjectId, String front, String back,
+      {List<dynamic>? frontInk, List<dynamic>? backInk}) async {
     cards.add(Flashcard(
       id: '${DateTime.now().microsecondsSinceEpoch}',
       subjectId: subjectId,
       front: front,
       back: back,
       due: DateTime.now(),
+      frontInk: frontInk,
+      backInk: backInk,
     ));
     notifyListeners();
     await _save();
@@ -633,6 +636,7 @@ class AppStore extends ChangeNotifier {
 
   /// grade: 0 صعب، 1 متوسط، 2 سهل
   Future<void> reviewCard(Flashcard c, int grade) async {
+    c.grade = grade;
     if (grade == 0) {
       c.interval = 1;
       c.lapses++;

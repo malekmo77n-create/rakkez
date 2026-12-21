@@ -10,6 +10,7 @@ import '../reader.dart';
 import '../subset.dart';
 import '../theme.dart';
 import 'book_screen.dart';
+import 'cards_screen.dart';
 
 /// شاشة المذاكرة: مؤقت، الكتاب، أهداف صغيرة، تعليم الصفحات الصعبة، ملاحظات، وقراية بصوت عالي.
 /// بتشتغل لجلسة من الجدول (sessionId) أو لمراجعة سريعة (reviewId).
@@ -447,46 +448,17 @@ class _SessionScreenState extends State<SessionScreen> {
   }
 
   Future<void> _askCards() async {
-    final q = TextEditingController();
-    final a = TextEditingController();
-    var added = 0;
-    await showDialog(
-      context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (c, setD) => AlertDialog(
-          title: Text(added == 0 ? 'اكتب سؤال من اللي ذاكرته' : 'سؤال كمان؟'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('هيتحول لبطاقة مراجعة', style: TextStyle(color: kMuted)),
-              const SizedBox(height: 10),
-              TextField(controller: q, decoration: const InputDecoration(labelText: 'السؤال'), maxLines: 2, minLines: 1),
-              const SizedBox(height: 8),
-              TextField(controller: a, decoration: const InputDecoration(labelText: 'الإجابة'), maxLines: 3, minLines: 1),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: Text(added == 0 ? 'بعدين' : 'كفاية كده')),
-            FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-              onPressed: () async {
-                if (q.text.trim().isEmpty || a.text.trim().isEmpty) return;
-                await store.addCard(subject.id, q.text.trim(), a.text.trim());
-                added++;
-                q.clear();
-                a.clear();
-                if (added >= 2) {
-                  if (c.mounted) Navigator.pop(c);
-                } else {
-                  setD(() {});
-                }
-              },
-              child: const Text('ضيف'),
-            ),
-          ],
-        ),
-      ),
-    );
+    // سؤالين من اللي ذاكره (كلام أو رسمة) بيتحولوا لبطاقات مراجعة
+    for (var i = 0; i < 2; i++) {
+      if (!mounted) return;
+      final added = await addCardDialog(
+        context,
+        subjectId: subject.id,
+        title: i == 0 ? 'اكتب سؤال من اللي ذاكرته' : 'سؤال كمان؟',
+        cancelLabel: i == 0 ? 'بعدين' : 'كفاية كده',
+      );
+      if (!added) return;
+    }
   }
 
   // ---------- الشاشة ----------

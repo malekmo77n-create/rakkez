@@ -236,6 +236,9 @@ class Flashcard {
   DateTime due;
   int interval;
   int lapses;
+  int grade; // آخر تقييم: -1 لسه، 0 صعب، 1 متوسط، 2 سهل
+  List<dynamic> frontInk; // رسمة السؤال (خطوط محفوظة كـ JSON)
+  List<dynamic> backInk; // رسمة الإجابة
 
   Flashcard({
     required this.id,
@@ -245,7 +248,11 @@ class Flashcard {
     required this.due,
     this.interval = 0,
     this.lapses = 0,
-  });
+    this.grade = -1,
+    List<dynamic>? frontInk,
+    List<dynamic>? backInk,
+  })  : frontInk = frontInk ?? [],
+        backInk = backInk ?? [];
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -255,6 +262,9 @@ class Flashcard {
         'due': due.toIso8601String(),
         'interval': interval,
         'lapses': lapses,
+        'grade': grade,
+        'frontInk': frontInk,
+        'backInk': backInk,
       };
 
   factory Flashcard.fromJson(Map<String, dynamic> j) => Flashcard(
@@ -265,6 +275,9 @@ class Flashcard {
         due: DateTime.parse(j['due']),
         interval: j['interval'] ?? 0,
         lapses: j['lapses'] ?? 0,
+        grade: j['grade'] ?? -1,
+        frontInk: j['frontInk'] as List? ?? [],
+        backInk: j['backInk'] as List? ?? [],
       );
 }
 
