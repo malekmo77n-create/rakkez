@@ -7,6 +7,7 @@ import '../main.dart';
 import '../models.dart';
 import '../reader.dart';
 import '../theme.dart';
+import 'book_screen.dart';
 
 /// شاشة المذاكرة: مؤقت، الكتاب، أهداف صغيرة، تعليم الصفحات الصعبة، ملاحظات، وقراية بصوت عالي.
 /// بتشتغل لجلسة من الجدول (sessionId) أو لمراجعة سريعة (reviewId).
