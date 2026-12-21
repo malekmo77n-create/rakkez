@@ -61,9 +61,7 @@ class _CardsScreenState extends State<CardsScreen> {
                     const SizedBox(height: 12),
                     FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: kInk),
-                      onPressed: due.isEmpty
-                          ? null
-                          : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReviewScreen())),
+                      onPressed: store.cards.isEmpty ? null : () => startCardReview(context),
                       child: const Text('ابدأ المراجعة'),
                     ),
                   ],
@@ -374,6 +372,80 @@ Future<bool> addCardDialog(
   return added ?? false;
 }
 
+/// مراجعة البطاقات: يختار مادة أو أكتر (أو كل المواد) وبعدين يبدأ.
+Future<void> startCardReview(BuildContext context) async {
+  final withCards = store.subjects.where((s) => store.cards.any((c) => c.subjectId == s.id)).toList();
+  if (withCards.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لسه مفيش بطاقات')));
+    return;
+  }
+  final sel = <String>{for (final s in withCards) if (store.cardsFor({s.id}).isNotEmpty) s.id};
+  var onlyDue = true;
+  final picked = await showModalBottomSheet<List<Flashcard>>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: Colors.white,
+    builder: (c) => StatefulBuilder(
+      builder: (c, setD) {
+        final list = store.cardsFor(sel, onlyDue: onlyDue);
+        final all = sel.length == withCards.length;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('هتراجع إيه النهارده؟', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                const Text('اختار مادة أو أكتر', style: TextStyle(color: kMuted)),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilterChip(
+                      label: const Text('كل المواد'),
+                      selected: all,
+                      onSelected: (v) => setD(() {
+                        sel.clear();
+                        if (v) sel.addAll(withCards.map((s) => s.id));
+                      }),
+                    ),
+                    for (final s in withCards)
+                      FilterChip(
+                        avatar: CircleAvatar(radius: 5, backgroundColor: s.c),
+                        label: Text('${s.name} (${store.cardsFor({s.id}, onlyDue: onlyDue).length})'),
+                        selected: sel.contains(s.id),
+                        onSelected: (v) => setD(() => v ? sel.add(s.id) : sel.remove(s.id)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: onlyDue,
+                  onChanged: (v) => setD(() => onlyDue = v),
+                  title: const Text('البطاقات اللي عليها الدور بس'),
+                  subtitle: const Text('لو قفلته هتراجع كل بطاقات المواد اللي اخترتها'),
+                ),
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: list.isEmpty ? null : () => Navigator.pop(c, list),
+                  child: Text(list.isEmpty ? 'مفيش بطاقات عليها الدور' : 'ابدأ (${list.length} بطاقة)'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReviewScreen(cards: picked)));
+}
+
 class ReviewScreen extends StatefulWidget {
   final String? subjectId;
   final List<Flashcard>? cards;
@@ -387,12 +459,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
   late final List<Flashcard> queue = [...(widget.cards ?? store.dueCards(widget.subjectId))]..shuffle();
   int index = 0;
   bool showAnswer = false;
+  // إجابته هو قبل ما يشوف الصح
+  final answerCtrl = TextEditingController();
+  List<dynamic> myInk = [];
+
+  @override
+  void dispose() {
+    answerCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _grade(int g) async {
     await store.reviewCard(queue[index], g);
     setState(() {
       index++;
       showAnswer = false;
+      answerCtrl.clear();
+      myInk = [];
     });
   }
 
@@ -431,7 +514,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
       children: [
         Expanded(
           child: Box(
-            onTap: () => setState(() => showAnswer = true),
             padding: const EdgeInsets.all(20),
             child: SingleChildScrollView(
               child: Column(
@@ -445,15 +527,45 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, height: 1.5)),
                   if (c.frontInk.isNotEmpty) ...[const SizedBox(height: 8), InkView(c.frontInk)],
                   if (c.frontImage != null) ...[const SizedBox(height: 8), PhotoView(c.frontImage!)],
+                  if (!showAnswer) ...[
+                    const SizedBox(height: 20),
+                    TextField(
+                      controller: answerCtrl,
+                      minLines: 1,
+                      maxLines: 5,
+                      decoration: InputDecoration(
+                        labelText: 'اكتب إجابتك (اختياري)',
+                        suffixIcon: IconButton(
+                          tooltip: 'ارسم إجابتك',
+                          onPressed: () async {
+                            final r = await DrawPadScreen.open(context, 'إجابتك', myInk);
+                            if (r != null) setState(() => myInk = r);
+                          },
+                          icon: Icon(myInk.isEmpty ? Icons.draw_outlined : Icons.draw, color: kPrimary),
+                        ),
+                      ),
+                    ),
+                    if (myInk.isNotEmpty) ...[const SizedBox(height: 8), InkView(myInk)],
+                  ],
+                  if (showAnswer && (answerCtrl.text.trim().isNotEmpty || myInk.isNotEmpty)) ...[
+                    const Divider(height: 32),
+                    const Text('إجابتك', style: TextStyle(color: kPrimary, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    if (answerCtrl.text.trim().isNotEmpty)
+                      Text(answerCtrl.text.trim(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.6)),
+                    if (myInk.isNotEmpty) ...[const SizedBox(height: 8), InkView(myInk)],
+                  ],
                   if (showAnswer) ...[
                     const Divider(height: 40),
+                    const Text('الإجابة الصح', style: TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
                     if (c.back.isNotEmpty)
                       Text(c.back, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.6)),
                     if (c.backInk.isNotEmpty) ...[const SizedBox(height: 8), InkView(c.backInk)],
                     if (c.backImage != null) ...[const SizedBox(height: 8), PhotoView(c.backImage!)],
                   ] else ...[
-                    const SizedBox(height: 24),
-                    const Text('فكّر في الإجابة وبعدين دوس هنا', textAlign: TextAlign.center, style: TextStyle(color: kMuted)),
+                    const SizedBox(height: 16),
+                    const Text('جاوب بالكتابة أو الرسم، وبعدين قارن إجابتك بالصح', textAlign: TextAlign.center, style: TextStyle(color: kMuted)),
                   ],
                 ],
               ),
@@ -463,7 +575,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
         const SizedBox(height: 12),
         if (!showAnswer)
           FilledButton(onPressed: () => setState(() => showAnswer = true), child: const Text('اظهر الإجابة'))
-        else
+        else ...[
+          const Text('قارن: إجابتك كانت صح ولا غلط؟', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
           Row(
             children: [
               for (int g = 0; g < 3; g++) ...[
@@ -475,12 +589,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       foregroundColor: g == 1 ? kInk : Colors.white,
                     ),
                     onPressed: () => _grade(g),
-                    child: Text(gradeLabels[g]),
+                    child: Text(const ['غلط · صعب', 'نص نص · متوسط', 'صح · سهل'][g], textAlign: TextAlign.center),
                   ),
                 ),
               ],
             ],
           ),
+        ],
       ],
     );
   }

@@ -83,7 +83,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.12.${{ github.run_number }}
-          name: ركّز v1.12.${{ github.run_number }}
+          tag_name: v1.13.${{ github.run_number }}
+          name: ركّز v1.13.${{ github.run_number }}
           body: نزّل ملف app-release.apk وثبّته على الموبايل.
           files: build/app/outputs/flutter-apk/app-release.apk

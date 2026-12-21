@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../main.dart';
+import '../store.dart';
 import '../theme.dart';
 
 class ProgressScreen extends StatelessWidget {
@@ -62,6 +63,8 @@ class ProgressScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _badges(),
+              const SizedBox(height: 12),
+              _bestTime(),
               const SizedBox(height: 12),
               Box(
                 child: Column(
@@ -125,6 +128,71 @@ class ProgressScreen extends StatelessWidget {
           ],
         ),
       );
+
+  /// أحسن وقت للمذاكرة: الساعات اللي بيخلص فيها جلساته أكتر.
+  Widget _bestTime() {
+    final stats = store.hourStats();
+    String label(int h) => timeLabel(DateTime(2000, 1, 1, h));
+    return Box(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.schedule, color: kPrimary),
+              SizedBox(width: 8),
+              Text('أحسن وقت ليك', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (stats.length < 2)
+            const Text('لسه بدري. بعد كام جلسة في أوقات مختلفة هقولك إمتى تركيزك بيبقى أحسن.',
+                style: TextStyle(color: kMuted, height: 1.5))
+          else ...[
+            Text(
+              'بتخلص ${(stats.first.$2 * 100 / stats.first.$3).round()}% من جلساتك اللي الساعة ${label(stats.first.$1)}. '
+              'حط المواد الصعبة في الوقت ده.',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.5),
+            ),
+            if ((stats.last.$2 / stats.last.$3) < 0.6) ...[
+              const SizedBox(height: 6),
+              Text(
+                'أما الساعة ${label(stats.last.$1)} فبتخلص ${(stats.last.$2 * 100 / stats.last.$3).round()}% بس. '
+                'ممكن تشيلها من أوقات فراغك أو تحط فيها مراجعة خفيفة.',
+                style: const TextStyle(color: kMuted, height: 1.5),
+              ),
+            ],
+            const SizedBox(height: 10),
+            for (final (h, d, a) in stats.take(6))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    SizedBox(width: 70, child: Text(label(h), style: const TextStyle(fontWeight: FontWeight.w600))),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: d / a,
+                          minHeight: 10,
+                          color: d / a >= 0.7 ? kGood : (d / a >= 0.4 ? const Color(0xFFEAB308) : kDanger),
+                          backgroundColor: const Color(0xFFE3E8F0),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 56,
+                      child: Text('$d من $a',
+                          textAlign: TextAlign.end, style: const TextStyle(color: kMuted, fontSize: 13)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
 
   Widget _badges() {
     final total = store.logs.length;

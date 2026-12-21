@@ -59,6 +59,8 @@ class AppStore extends ChangeNotifier {
   double ttsRate = 0.45;
   bool notifSound = true;
   bool dndEnabled = false;
+  bool cardReminder = true;
+  int cardReminderHour = 20;
 
   /// بعد كام يوم المراجعة ترجع، خطوة بخطوة.
   static const reviewDays = [1, 3, 7, 14];
@@ -96,6 +98,8 @@ class AppStore extends ChangeNotifier {
         ttsRate = (j['ttsRate'] as num?)?.toDouble() ?? 0.45;
         notifSound = j['notifSound'] ?? true;
         dndEnabled = j['dndEnabled'] ?? false;
+        cardReminder = j['cardReminder'] ?? true;
+        cardReminderHour = j['cardReminderHour'] ?? 20;
       } catch (_) {
         // لو البيانات بايظة نبدأ من الأول
       }
@@ -124,6 +128,8 @@ class AppStore extends ChangeNotifier {
         'ttsRate': ttsRate,
         'notifSound': notifSound,
         'dndEnabled': dndEnabled,
+        'cardReminder': cardReminder,
+        'cardReminderHour': cardReminderHour,
       }),
     );
   }
@@ -607,6 +613,68 @@ class AppStore extends ChangeNotifier {
     dndEnabled = v;
     notifyListeners();
     await _save();
+  }
+
+  Future<void> setCardReminder(bool v, int hour) async {
+    cardReminder = v;
+    cardReminderHour = hour;
+    await _commit();
+  }
+
+  // ---------- القوانين وصور الحصة ----------
+
+  Future<void> addFormula(Subject s, String text, List<dynamic> ink) async {
+    s.formulas.add({'t': text, 'ink': ink});
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> deleteFormula(Subject s, Map<String, dynamic> f) async {
+    s.formulas.remove(f);
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> addClassPhoto(Subject s, String path, String caption) async {
+    s.classPhotos.insert(0, {'p': path, 'c': caption, 'd': DateTime.now().toIso8601String()});
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> deleteClassPhoto(Subject s, Map<String, dynamic> ph) async {
+    s.classPhotos.remove(ph);
+    try {
+      File(ph['p'] as String).deleteSync();
+    } catch (_) {}
+    notifyListeners();
+    await _save();
+  }
+
+  /// البطاقات المستحقة (أو كلها) لمجموعة مواد.
+  List<Flashcard> cardsFor(Set<String> subjectIds, {bool onlyDue = true}) {
+    final now = DateTime.now();
+    return cards
+        .where((c) => subjectIds.contains(c.subjectId) && (!onlyDue || !c.due.isAfter(now)))
+        .toList();
+  }
+
+  /// أحسن وقت للمذاكرة: نسبة الجلسات اللي خلصت في كل ساعة بدأت فيها.
+  /// بيرجع [(الساعة، خلص، الكل)] مترتبة من الأحسن، للساعات اللي فيها 3 جلسات على الأقل.
+  List<(int, int, int)> hourStats() {
+    final done = <int, int>{};
+    final all = <int, int>{};
+    for (final s in sessions) {
+      if (s.extra || s.status == 'planned') continue;
+      final h = s.start.hour;
+      all[h] = (all[h] ?? 0) + 1;
+      if (s.status == 'done') done[h] = (done[h] ?? 0) + 1;
+    }
+    final out = [
+      for (final h in all.keys)
+        if (all[h]! >= 3) (h, done[h] ?? 0, all[h]!),
+    ];
+    out.sort((a, b) => (b.$2 / b.$3).compareTo(a.$2 / a.$3));
+    return out;
   }
 
   Future<void> setNotifSound(bool v) async {

@@ -49,6 +49,19 @@ class Annotations {
     }
   }
 
+  /// لون «غلط» الأحمر في شاشة الحل.
+  static const wrongColor = 0xFFDC2626;
+
+  /// صفحات كتاب الأسئلة اللي علّم فيها بالأحمر (غلطاته).
+  static Future<List<int>> mistakePages(String pdfPath) async {
+    final m = await load(pdfPath);
+    final pages = [
+      for (final e in m.entries)
+        if (e.value.any((st) => st.color == wrongColor)) e.key,
+    ]..sort();
+    return pages;
+  }
+
   static Future<void> save(String pdfPath, Map<int, List<Stroke>> data) async {
     final f = await _file(pdfPath);
     final clean = {for (final e in data.entries) if (e.value.isNotEmpty) '${e.key}': e.value.map((s) => s.toJson()).toList()};

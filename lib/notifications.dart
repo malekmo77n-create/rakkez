@@ -90,6 +90,30 @@ class Notif {
           payload: '${s.id}',
         );
       }
+      if (store.cardReminder) {
+        final now2 = tz.TZDateTime.now(tz.local);
+        var t = tz.TZDateTime(tz.local, now2.year, now2.month, now2.day, store.cardReminderHour);
+        if (!t.isAfter(now2)) t = t.add(const Duration(days: 1));
+        await plugin.zonedSchedule(
+          900000,
+          'وقت مراجعة البطاقات',
+          'اختار المواد اللي هتراجعها النهارده، 10 دقايق بس.',
+          t,
+          const NotificationDetails(
+            android: AndroidNotificationDetails(
+              'cards_daily',
+              'تذكير البطاقات',
+              channelDescription: 'تذكير يومي بمراجعة البطاقات',
+              importance: Importance.high,
+              priority: Priority.high,
+            ),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.time,
+          payload: 'cards',
+        );
+      }
     } catch (_) {
       // الإشعارات مش أساسية لتشغيل التطبيق
     }

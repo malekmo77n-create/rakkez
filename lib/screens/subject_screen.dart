@@ -11,6 +11,9 @@ import '../store.dart';
 import '../theme.dart';
 import 'book_screen.dart';
 import 'cards_screen.dart';
+import 'class_photos_screen.dart';
+import 'exam_night_screen.dart';
+import 'formulas_screen.dart';
 import 'notebook_screen.dart';
 
 class SubjectScreen extends StatefulWidget {
@@ -638,6 +641,44 @@ class _SubjectScreenState extends State<SubjectScreen> {
                           ),
                       ],
                     ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Box(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Icon(Icons.functions, color: s.c),
+                    title: const Text('صفحة القوانين', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(s.formulas.isEmpty ? 'اكتب أو ارسم القوانين المهمة' : '${s.formulas.length} قانون'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () async {
+                      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => FormulasScreen(subject: s)));
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(Icons.photo_library_outlined, color: s.c),
+                    title: const Text('صور الحصص', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(s.classPhotos.isEmpty ? 'صوّر السبورة أو كشكول المدرس' : '${s.classPhotos.length} صورة'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () async {
+                      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ClassPhotosScreen(subject: s)));
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(Icons.nightlight_round, color: s.c),
+                    title: const Text('مراجعة ليلة الامتحان', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: const Text('الصعب بس: القوانين، والبطاقات الحمرا، والغلطات'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamNightScreen(subject: s))),
+                  ),
                 ],
               ),
             ),

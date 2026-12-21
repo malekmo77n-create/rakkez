@@ -28,6 +28,10 @@ class Subject {
   int catchTo;
   int catchCurrent;
   int catchPps;
+  // صفحة القوانين: كل عنصر {t: نص، ink: رسمة}
+  List<Map<String, dynamic>> formulas;
+  // صور الحصة: كل عنصر {p: مسار الصورة، c: اسم الدرس، d: التاريخ}
+  List<Map<String, dynamic>> classPhotos;
 
   Subject({
     required this.id,
@@ -55,7 +59,11 @@ class Subject {
     this.catchTo = 0,
     this.catchCurrent = 0,
     this.catchPps = 0,
-  })  : hardPages = hardPages ?? {},
+    List<Map<String, dynamic>>? formulas,
+    List<Map<String, dynamic>>? classPhotos,
+  })  : formulas = formulas ?? [],
+        classPhotos = classPhotos ?? [],
+        hardPages = hardPages ?? {},
         notes = notes ?? {},
         skipPages = skipPages ?? {};
 
@@ -129,6 +137,8 @@ class Subject {
         'catchTo': catchTo,
         'catchCurrent': catchCurrent,
         'catchPps': catchPps,
+        'formulas': formulas,
+        'classPhotos': classPhotos,
       };
 
   factory Subject.fromJson(Map<String, dynamic> j) => Subject(
@@ -157,6 +167,8 @@ class Subject {
         catchTo: j['catchTo'] ?? 0,
         catchCurrent: j['catchCurrent'] ?? 0,
         catchPps: j['catchPps'] ?? 0,
+        formulas: (j['formulas'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
+        classPhotos: (j['classPhotos'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       );
 }
 

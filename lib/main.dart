@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'dnd.dart';
 import 'notifications.dart';
+import 'screens/cards_screen.dart';
 import 'screens/free_time_screen.dart';
 import 'screens/main_shell.dart';
 import 'session_actions.dart';
@@ -54,6 +55,11 @@ class _RakkezAppState extends State<RakkezApp> with WidgetsBindingObserver {
   }
 
   void _handle(NotificationResponse r) {
+    if (r.payload == 'cards') {
+      final ctx = navKey.currentContext;
+      if (ctx != null) startCardReview(ctx);
+      return;
+    }
     final id = int.tryParse(r.payload ?? '');
     if (id == null) return;
     final s = store.sessionById(id);

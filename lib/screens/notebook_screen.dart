@@ -4,6 +4,7 @@ import '../main.dart';
 import '../theme.dart';
 import 'book_screen.dart';
 import 'cards_screen.dart';
+import 'mistakes_box.dart';
 
 /// كشكول الصعب: الصفحات الصعبة، والملاحظات، والبطاقات اللي غلط فيها، لكل مادة.
 class NotebookScreen extends StatelessWidget {
@@ -98,6 +99,8 @@ class NotebookScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              MistakesBox(subject: s),
               const SizedBox(height: 12),
               Box(
                 child: Column(

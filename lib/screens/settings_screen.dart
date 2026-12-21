@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../dnd.dart';
 import '../main.dart';
+import '../store.dart';
 import '../theme.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -89,6 +90,37 @@ class SettingsScreen extends StatelessWidget {
                   title: const Text('عدم الإزعاج وقت المذاكرة', style: TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: const Text(
                       'أول ما الجلسة تبدأ الموبايل يسكت (الرسايل والمكالمات)، والمنبه بس اللي يرن. ولما الجلسة تخلص يرجع زي ما كان.'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Box(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SwitchListTile(
+                      value: store.cardReminder,
+                      onChanged: (v) => store.setCardReminder(v, store.cardReminderHour),
+                      secondary: const Icon(Icons.style_outlined),
+                      title: const Text('تذكير البطاقات كل يوم', style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('إشعار كل يوم يفكرك تراجع البطاقات، وتختار المواد.'),
+                    ),
+                    if (store.cardReminder)
+                      ListTile(
+                        title: const Text('الساعة'),
+                        trailing: DropdownButton<int>(
+                          value: store.cardReminderHour,
+                          underline: const SizedBox(),
+                          items: [
+                            for (final h in [8, 14, 16, 18, 19, 20, 21, 22])
+                              DropdownMenuItem(value: h, child: Text(timeLabel(DateTime(2000, 1, 1, h)))),
+                          ],
+                          onChanged: (h) {
+                            if (h != null) store.setCardReminder(true, h);
+                          },
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),

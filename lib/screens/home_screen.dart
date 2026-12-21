@@ -5,6 +5,7 @@ import '../models.dart';
 import '../session_actions.dart';
 import '../store.dart';
 import '../theme.dart';
+import 'exam_night_screen.dart';
 import 'search_screen.dart';
 import 'session_screen.dart';
 import 'settings_screen.dart';
@@ -73,6 +74,32 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               if (next != null) _NextCard(session: next) else _EmptyNext(onOpenSchedule: onOpenSchedule),
+              for (final s in store.subjects)
+                if (s.examDate != null &&
+                    dateOnly(s.examDate!).difference(dateOnly(DateTime.now())).inDays >= 0 &&
+                    dateOnly(s.examDate!).difference(dateOnly(DateTime.now())).inDays <= 1) ...[
+                  const SizedBox(height: 12),
+                  Box(
+                    color: const Color(0xFF1E1B4B),
+                    onTap: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamNightScreen(subject: s))),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.nightlight_round, color: Color(0xFFFDE68A)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            dateOnly(s.examDate!) == dateOnly(DateTime.now())
+                                ? 'امتحان ${s.name} النهارده! راجع الصعب بس'
+                                : 'امتحان ${s.name} بكرة. افتح خطة ليلة الامتحان',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+                          ),
+                        ),
+                        const Icon(Icons.chevron_left, color: Colors.white),
+                      ],
+                    ),
+                  ),
+                ],
               if (store.dueReviews.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 const _ReviewsCard(),
