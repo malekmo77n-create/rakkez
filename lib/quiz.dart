@@ -121,14 +121,36 @@ class QuizBank {
     return p >= 1 && p <= s.pageCount ? p : null;
   }
 
-  /// ذاكر الدرس ولا لسه؟ null = مش عارفين.
-  bool? studied(Subject s, QuizLesson l) {
+  /// كام صفحة خلصها من الدرس: (اللي خلصه، كل صفحات الدرس).
+  /// null = مش عارفين (مفيش خطة، أو الدرس قبل أول صفحة في خطته).
+  (int, int)? progress(Subject s, QuizLesson l) {
     if (!s.hasPlan) return null;
     final a = bookPage(s, l.from);
     final b = bookPage(s, l.to);
     if (a == null || b == null) return null;
-    if (s.hasCatchUp && a <= s.catchTo && b >= s.catchCurrent) return false;
-    return s.currentPage > b;
+    var read = 0;
+    var total = 0;
+    var known = false;
+    for (final p in s.studyPagesIn(a, b)) {
+      total++;
+      final late = s.catchTo > 0 && p >= s.catchFrom && p <= s.catchTo;
+      if (late) {
+        known = true;
+        if (p < s.catchCurrent) read++;
+      } else if (p < s.fromPage) {
+        read++; // قبل بداية خطته، فبنعتبره عدّاها
+      } else {
+        known = true;
+        if (p < s.currentPage) read++;
+      }
+    }
+    return known && total > 0 ? (read, total) : null;
+  }
+
+  /// الدرس خلص بس لو كل صفحاته خلصت. null = مش عارفين.
+  bool? studied(Subject s, QuizLesson l) {
+    final p = progress(s, l);
+    return p == null ? null : p.$1 == p.$2;
   }
 
   /// يختار أسئلة الامتحان: اللي ما شافهاش الأول، وبعدها اللي غلط فيها، وبعدها الأقدم.

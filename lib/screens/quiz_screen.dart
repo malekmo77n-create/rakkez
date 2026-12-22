@@ -99,7 +99,7 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
                       Icon(Icons.info_outline, color: _warnInk),
                       SizedBox(width: 8),
                       Expanded(
-                        child: Text('لسه ما ذاكرتش الدرس ده في التطبيق. تقدر تمتحن عادي.',
+                        child: Text('لسه ما خلصتش مذاكرة الدرس ده. تقدر تمتحن عادي.',
                             style: TextStyle(color: _warnInk, fontWeight: FontWeight.w600, height: 1.5)),
                       ),
                     ],
@@ -225,24 +225,18 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
     final last = store.lastQuiz(l.id);
     final studied = b.studied(s, l);
     final seen = l.questions.where((q) => store.quizSeen.containsKey(q.key)).length;
-    final String tag;
-    final Color bg;
-    final Color fg;
+    final pr = b.progress(s, l);
+    final tags = <Widget>[
+      if (pr != null)
+        studied == true
+            ? _tag('خلصته ✓', _okBg, _okInk)
+            : _tag(pr.$1 == 0 ? 'لسه ما بدأتوش' : 'ذاكرت ${pr.$1} من ${pr.$2} صفحة', _warnBg, _warnInk),
+    ];
     if (last != null) {
       final sc = (last['s'] as num).toDouble();
       final n = (last['n'] as num).toInt();
-      tag = 'آخر درجة ${scoreText(sc)} من $n';
       final good = sc >= n * 0.6;
-      bg = good ? _okBg : _noBg;
-      fg = good ? _okInk : _noInk;
-    } else if (studied == false) {
-      tag = 'لسه ما ذاكرتوش';
-      bg = _warnBg;
-      fg = _warnInk;
-    } else {
-      tag = 'جاهز';
-      bg = _okBg;
-      fg = _okInk;
+      tags.add(_tag('آخر درجة ${scoreText(sc)} من $n', good ? _okBg : _noBg, good ? _okInk : _noInk));
     }
     return Box(
       padding: const EdgeInsets.all(14),
@@ -253,13 +247,11 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
           Text(l.title,
               textDirection: _dir(s.id), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.4)),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              _tag(tag, bg, fg),
-              const Spacer(),
-              Text('جاوبت $seen من ${l.questions.length}', style: const TextStyle(fontSize: 12, color: kMuted)),
-            ],
-          ),
+          if (tags.isNotEmpty) ...[
+            Wrap(spacing: 8, runSpacing: 6, children: tags),
+            const SizedBox(height: 8),
+          ],
+          Text('جاوبت $seen من ${l.questions.length} سؤال', style: const TextStyle(fontSize: 12, color: kMuted)),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
