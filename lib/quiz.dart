@@ -20,6 +20,7 @@ class QuizQ {
   final int answer; // رقم الاختيار الصح، أو 1/0 في صح وغلط
   final String why;
   final String model; // الإجابة النموذجية للمقالي
+  final int row; // أسئلة الكلمات: رقم الكلمة في جدول الدرس
   final List<String> points; // النقط اللي بيتصحح عليها المقالي
 
   QuizQ.fromJson(this.lessonId, Map<String, dynamic> j)
@@ -29,6 +30,7 @@ class QuizQ {
         page = j['p'] as int,
         options = (j['o'] as List? ?? []).map((e) => '$e').toList(),
         answer = j['a'] as int? ?? 0,
+        row = j['r'] as int? ?? -1,
         why = j['w'] as String? ?? '',
         model = j['m'] as String? ?? '',
         points = (j['s'] as List? ?? []).map((e) => '$e').toList();
@@ -65,6 +67,12 @@ class QuizLesson {
   final List<List<String>> words; // كلمات الدرس الجاهزة (نفس أعمدة جدول الكلمات)
   final List<QuizQ> wordQuestions; // أسئلة المعاني والمضاد
 
+  /// الكلمات من غير عناوين الأقسام (العنوان أول خانة فيه #).
+  List<List<String>> get wordRows => [for (final r in words) if (r.first != '#') r];
+
+  /// مفتاح الكلمة لما يختارها لليلة الامتحان.
+  String wordKey(List<String> row) => '$id|${row.first}';
+
   QuizLesson.fromJson(Map<String, dynamic> j)
       : id = j['id'] as String,
         unit = j['unit'] as String,
@@ -100,7 +108,25 @@ class QuizBank {
   }
 
   List<QuizQ> get allWordQuestions => [for (final l in lessons) ...l.wordQuestions];
-  int get wordCount => lessons.fold(0, (n, l) => n + l.words.length);
+  int get wordCount => lessons.fold(0, (n, l) => n + l.wordRows.length);
+
+  static QuizBank? cached(String subjectId) => _cache[subjectId];
+
+  /// بنحمّل كل الأسئلة وقت فتح التطبيق، عشان الجدول يعرف كل درس بينتهي فين.
+  static Future<void> loadAll() async {
+    for (final id in quizSubjects) {
+      try {
+        await load(id);
+      } catch (_) {}
+    }
+  }
+
+  /// حدود الدروس بأرقام صفحات الكتاب المرفوع: (الدرس، أول صفحة، آخر صفحة).
+  List<(QuizLesson, int, int)> bounds(Subject s) => [
+        for (final l in lessons)
+          if (bookPage(s, l.from) != null && bookPage(s, l.to) != null)
+            (l, bookPage(s, l.from)!, bookPage(s, l.to)!),
+      ];
 
   /// الفرق بين أرقام صفحات الأسئلة والكتاب المرفوع.
   /// null = الكتاب المرفوع مش هو ملف الشرح، فمش هنقول أرقام صفحات غلط.
@@ -148,7 +174,8 @@ class QuizBank {
   }
 
   /// الدرس خلص بس لو كل صفحاته خلصت. null = مش عارفين.
-  bool? studied(Subject s, QuizLesson l) {
+  bool? studied(AppStore store, Subject s, QuizLesson l) {
+    if (store.lessonsDone.containsKey(l.id)) return true; // علّم عليه بنفسه إنه خلص
     final p = progress(s, l);
     return p == null ? null : p.$1 == p.$2;
   }

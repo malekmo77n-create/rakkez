@@ -60,7 +60,7 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
   /// امتحان من كل الدروس اللي ذاكرها (ولو مش عارفين ذاكر إيه، من كل الدروس).
   void _mixed(QuizBank b, {required bool importantOnly}) {
     final s = store.subject(widget.subjectId);
-    final done = [for (final l in b.lessons) if (b.studied(s, l) == true) l];
+    final done = [for (final l in b.lessons) if (b.studied(store, s, l) == true) l];
     final lessons = done.isEmpty ? b.lessons : done;
     final qs = [
       for (final l in lessons)
@@ -126,6 +126,19 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
                   child: Text(s.id == 'ar' ? 'كلمات الدرس: معاني ومضاد وجمع' : 'كلمات الدرس (Vocabulary)'),
                 ),
               ],
+              const SizedBox(height: 8),
+              if (store.lessonsDone.containsKey(l.id))
+                TextButton.icon(
+                  onPressed: () => Navigator.pop(c, 'undone'),
+                  icon: const Icon(Icons.undo, size: 18),
+                  label: const Text('لأ، لسه ما خلصتش الدرس ده'),
+                )
+              else if (studied != true)
+                TextButton.icon(
+                  onPressed: () => Navigator.pop(c, 'done'),
+                  icon: const Icon(Icons.check_circle_outline, size: 18),
+                  label: const Text('أنا خلصت الدرس ده'),
+                ),
               if (page != null) ...[
                 const SizedBox(height: 4),
                 TextButton(onPressed: () => Navigator.pop(c, 'book'), child: Text('افتح شرح الدرس (صفحة $page)')),
@@ -145,6 +158,16 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
         _start(b, l.id, l.title, important, important.length);
       case 'words':
         _start(b, '${l.id}:v', 'كلمات: ${l.title}', l.wordQuestions, 10);
+      case 'done':
+        await store.markLesson(s, b, l, true);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+                content: Text(page == null
+                    ? 'اتعلّم إن الدرس خلص.'
+                    : 'اتعلّم إن الدرس خلص، وصفحاته مش هتيجي في جلسات المذاكرة الجديدة.')));
+      case 'undone':
+        await store.markLesson(s, b, l, false);
       case 'book':
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => BookScreen(subject: s, page: page!)));
     }
@@ -168,7 +191,7 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
           : ListenableBuilder(
               listenable: store,
               builder: (context, _) {
-                final anyDone = b.lessons.any((l) => b.studied(s, l) == true);
+                final anyDone = b.lessons.any((l) => b.studied(store, s, l) == true);
                 return Column(
                   children: [
                     Expanded(
@@ -223,14 +246,14 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
 
   Widget _lessonTile(QuizBank b, QuizLesson l, Subject s) {
     final last = store.lastQuiz(l.id);
-    final studied = b.studied(s, l);
+    final studied = b.studied(store, s, l);
     final seen = l.questions.where((q) => store.quizSeen.containsKey(q.key)).length;
     final pr = b.progress(s, l);
     final tags = <Widget>[
-      if (pr != null)
-        studied == true
-            ? _tag('خلصته ✓', _okBg, _okInk)
-            : _tag(pr.$1 == 0 ? 'لسه ما بدأتوش' : 'ذاكرت ${pr.$1} من ${pr.$2} صفحة', _warnBg, _warnInk),
+      if (studied == true)
+        _tag('خلصته ✓', _okBg, _okInk)
+      else if (pr != null)
+        _tag(pr.$1 == 0 ? 'لسه ما بدأتوش' : 'ذاكرت ${pr.$1} من ${pr.$2} صفحة', _warnBg, _warnInk),
     ];
     if (last != null) {
       final sc = (last['s'] as num).toDouble();

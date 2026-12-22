@@ -59,7 +59,7 @@ class _SearchScreenState extends State<SearchScreen> {
       if (q.isNotEmpty)
         for (final b in banks)
           for (final l in b.lessons)
-            for (final r in l.words)
+            for (final r in l.wordRows)
               if (r.any(_has)) (store.subject(b.subjectId), r),
     ];
     final notes = <(Subject, int, String)>[
@@ -149,7 +149,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             Text(
                               [
                                 for (var i = 0; i < r.length; i++)
-                                  if (r[i].isNotEmpty) '${vocabColumns(s).length > i ? vocabColumns(s)[i] : ''}: ${r[i]}',
+                                  if (r[i].isNotEmpty) '${vocabColumns(s).length > i ? vocabColumns(s)[i] : i == 2 ? 'المرادف' : 'المضاد'}: ${r[i]}',
                               ].join('  ·  '),
                             ),
                           ],

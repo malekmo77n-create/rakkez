@@ -1,267 +1,840 @@
 L|1
 p|22
 identity|هوية|n
+growth|نمو / نضج|n
 beliefs|معتقدات / مبادئ|n
-unique|فريد / مميز|a
-self-discovery|اكتشاف الذات|n
-individuality|تميُّز / تفرُّد|n
 background|خلفية اجتماعية / نشأة|n
+unique|فريد / مميز|a|special / unusual|common / usual
+value|يقدر / قيمة|v|appreciate|disregard
+self-discovery|اكتشاف الذات|n
 confidence|الثقة|n
+strengths|نقاط القوة|n|power|weakness
 self-respect|احترام الذات|n
+personality|شخصية|n
+weakness|نقطة ضعف|n
+individuality|تميُّز / تفرُّد|n
+power|قوة|n
+act|يتصرف|v
+stressed|متوتر / مضغوط|a|worried / anxious|quiet / relaxed
+character|شخصية|n
+shape|يشكل / شكل|v
+social media|وسائل التواصل الاجتماعي|n
+confident|واثق بنفسه|a|sure / certain|unsure / uncertain
+strange|غريب / غير مألوف|a
+challenge|تحدٍّ|n
 overcome|يتغلب على|v
-stressed|متوتر / مضغوط|a
+goals = purposes|أهداف في الحياة|n
+remind|يُذكِّر|v
+popular|مشهور / محبوب|a
 traditions|عادات وتقاليد|n
+experience|تجربة / خبرة|n
 influence|يؤثر / تأثير|v
 volunteering|التطوع|n
-heart surgeon|جراح قلب|n
+heart surgeon|جراح للقلب|n
+encourage|يشجع|v
+disease|مرض|n
+differences|اختلافات|n
+celebrate|يحتفل|v
+quality|صفة / ميزة|n
 p|23
-inspiring|ملهم|a
-curiosity|الفضول / حب الاستطلاع|n
+inspiring|مُلهِم / مُحفِّز|a
+curiosity|الفضول|n
+wonder|يتساءل|v
+support|يدعم / يساند|v|help / encourage|discourage
+fit|يناسب / يلائم|v|suit / match|mismatch
+real|حقيقي / واقعي|a|true|fake
+s|Collocations: متلازمات لفظية
+solve a problem|يحل مشكلة|c
+build / gain confidence|يكتسب الثقة|c
+enter a fair|يشارك في معرض|c
+overcome challenges|يتغلب على التحديات|c
+stay confident|يحافظ على ثقته بنفسه|c
+stay in mind|يبقى عالقًا في الذهن|c
+feel stressed|يشعر بالتوتر|c
+s|تعبيرات وحروف جر
+p|27
+act in a certain way|يتصرف بطريقة معينة|e
+what you really are inside|شخصيتك الحقيقية|e
+the loudest person|الشخص الأكثر تحدثًا ولفتًا للانتباه|e
+my voice matters|رأيي مهم|e
+over time|مع مرور الوقت|e
+follow his curiosity|يتبع فضوله / شغفه|e
+save lives|ينقذ الأرواح|e
+fit in|يلائم / يناسب|e
+beyond my look|بعيدًا عن مظهري|e
+believe in|يؤمن بـ|e
 L|2
 p|39
-adjust|يضبط / يعدِّل|v
-curious|فضولي / محب للاستطلاع|a
-ashamed|يشعر بالخجل|a
-panic|يفزع / يضطرب|v
+mirror|مرآة|n
+panic|يضطرب / يفزع|v
+adjust|يضبط / يعدِّل|v|adapt|resist
+challenges|تحديات|n
+curious|فضولي / محب للاستطلاع|a|interested|uninterested
 portrait|صورة فنية للوجه|n
-outgoing|اجتماعي|a
+ashamed|يشعر بالخجل|a
+outgoing|اجتماعي|a|sociable / extrovert|shy / introvert
 blazer|سُترة|n
 blend|يخلط / يمزج|v
-hand-drawn|مرسوم يدويًّا|a
+comfort|راحة|n|relief / ease|discomfort
+beauty|جمال|n
+perfect|مثالي / تام|a|ideal|imperfect
+talent|موهبة|n
+introduce|يقدم / يعرض|v
 assignment|واجب / مهمة|n
-sketches|رسومات تخطيطية|n
+hand-drawn|مرسوم يدويًّا|a
+click|يفهم / يستوعب|v
 thumbs-up|رفع الإبهام للموافقة|n
+creative|مبدع|a
+sketches|رسومات تخطيطية|n
+values|قيم|n
+p|40
+quiet|هادئ|a|peaceful / calm|noisy / loud
+colorful|ملون / زاهٍ|a|bright|plain
+sure|متأكد|a|certain|unsure
+s|Collocations: متلازمات لفظية
+give assignment|يعطي واجبًا|c
+give a thumbs-up|يرفع إصبع الإبهام للموافقة|c
+have a look|يلقي نظرة|c
+feel unsure|يشعر بعدم الثقة|c
+find comfort|يجد الراحة|c
+stand before|يقف أمام|c
+s|تعبيرات وحروف جر
+p|42
+well-known|مشهور|e
+home-cooked|مطهو في المنزل|e
+widely-used|مستخدم على نطاق واسع|e
+like|مثل / يحب|e
+unlike|على نقيض|e
+likely|محتمل|e
+sit right|مرتب بشكل صحيح|e
+at the center|في المنتصف|e
+keep to herself|تنطوي على نفسها|e
+in the front row|في الصف الأمامي|e
+stand out|يتميز / يبرز|e
+go through|يمر بـ (تجربة أو موقف)|e
+blending into the background|يندمج مع الخلفية / يختفي عن الأنظار|e
+adapt well to|يتكيف جيدًا مع|e
 L|3
 p|46
 honesty|الأمانة|n
-trusted|موثوق فيه|a
+experience|خبرة / تجربة|n
+trusted|محل ثقة / موثوق فيه|a
 responsibility|مسئولية|n
-supportive|داعم / مساند|a
+choice|اختيار|n
+supportive|داعم / مساند|a|helpful / encouraging|unsupportive / unhelpful
+face|يواجه / وجه|v
+notice|يلاحظ|v
+support|يدعم / يساند|v
 body language|لغة الجسد|n
-eye contact|التواصل بالنظر|n
+improve|يتحسن|v|develop|damage / harm
+copy|ينسخ / يقلد|v
 accepted|مقبول / معتمد|a
+focus|يركز على|v
+eye contact|التواصل بالنظر|n
+positive|إيجابي|a
+accept|يوافق / يقبل|v|agree|refuse / disagree
+special|خاص / مميز|a
 caring|مهتم / لطيف|a
 fairness|عدل / مساواة|n
+classmate|زميل الفصل|n
+task|مهمة|n
 journalist|صحفي|n
+brave|شجاع|a
 absent|غائب|a
 indifferent|غير مهتم / لا مبالٍ|a
+movie|فيلم|n
+trust|يثق / ثقة|v|believe|distrust
+p|47
+personal|شخصي|a|private|public
+s|Collocations: متلازمات لفظية
+build trust|يبني ثقة|c
+build self-respect|يبني احترام الذات|c
+have experiences|لديه خبرات وتجارب|c
+show strength|يظهر القوة|c
+show respect|يظهر الاحترام|c
+face challenges|يواجه تحديات|c
+make a difference|يحدث فارقًا|c
+make changes|يحدث تغييرات|c
+feel confident|يشعر بالثقة|c
+feel accepted|يشعر بتقبل الآخرين له|c
+accept differences|يقبل الاختلاف|c
+accept weaknesses|يقبل نقاط الضعف|c
+s|تعبيرات وحروف جر
+p|50
+receive actions|يتعرض لسلوك|e
+carry out a task|ينفذ مهمة|e
+in their own way|بطريقتهم الخاصة|e
+act with honesty|يتصرف بأمانة|e
+stand for|يرمز إلى / يدافع عن|e
+be yourself|كن على طبيعتك|e
+part of|جزء من|e
+overcome situations|يتغلب على المواقف|e
+important for|مهم لـ|e
+stay true to|يظل مخلصًا لـ|e
+focus on strengths|يركز على نقاط القوة|e
 L|4
 p|69
-misunderstanding|سوء فهم|n
-bond|صلة / رابطة|n
-sibling|أخ أو أخت|n
-respectful|محترِم للآخرين|a
-conflict|صراع / نزاع|n
+communication|تواصل|n
+respectful|محترِم للآخرين|a|polite|disrespectful
+connection|اتصال / تواصل|n
+conflict|صراع / نزاع|n|disagreement / argument|agreement / harmony
+relationship|علاقة / ارتباط|n
+supportive|داعم / مساند|a
+misunderstanding|سوء فهم / خلاف|n
 resolve|يحل|v
-texting|إرسال الرسائل|n
-upset|منزعج / حزين|a
-thoughtful|مراعٍ لشعور الآخرين|a
-strengthen|يقوي / يدعم|v
+bond|صلة / علاقة / رابطة|n|connection / link|disconnection
+texting|المراسلة / إرسال الرسائل|n
+sibling|شقيق أو شقيقة|n
+face-to-face|مباشر / وجهًا لوجه|a
+text message|رسالة نصية|n
+distance|بُعد / مسافة|n
+upset|منزعج / حزين|a|worried / disturbed|relaxed / happy
+strengthen|يقوي / يدعم|v|support / promote|weaken
+thoughtful|مراعٍ لشعور الآخرين|a|helpful / friendly / wise|unkind / thoughtless
+supported|مؤيَّد / معزَّز|a
+cause|يسبب|v
+miscommunication|سوء التواصل|n
+body language|لغة الجسد|n
 facial expressions|تعبيرات الوجه|n
 issue|موضوع / قضية|n
+meaningful|مفهوم / ذو معنى|a
 avoid|يتجنب|v
 ignore|يتجاهل|v
+ride|جولة|n
+solution|حل|n
 exhibition|معرض|n
-serious|جاد / خطير|a
+loudly|بصوت عالٍ|d
+serious|جاد / خطير|a|dangerous / important|unimportant
+advice|نصيحة|n
+p|70
+communicate|يتواصل|v
+honest|أمين|a|trusted / sincere|dishonest / deceitful
+s|Collocations: متلازمات لفظية
+make time|يخصص وقتًا|c
+get worse|يتدهور / يسوء|c
+show care|يظهر الاهتمام|c
+have a conversation|يجري محادثة|c
+have a misunderstanding|يحدث سوء فهم|c
+stay in touch|يبقى على تواصل|c
+s|تعبيرات وحروف جر
+p|73
+stay connected|يبقى على اتصال|e
+according to|وفقًا لـ / طبقًا لـ|e
+in person|بصورة شخصية / وجهًا لوجه|e
+more likely to|من المرجح أن|e
+close relationship|علاقة قوية|e
+move forward|يتقدم / يمضي قدمًا|e
+feel heard|يشعر بالاهتمام|e
+open conversation|حوار مفتوح|e
+feel respected|يشعر بالاحترام|e
+to sum up|تلخيصًا / باختصار|e
+turn in a project|يسلم مشروعًا|e
+take time to|يستغرق وقتًا لكي|e
+tone of voice|نبرة الصوت|e
+key to|مفتاح لـ|e
+connect with|يتواصل مع|e
+point of view|وجهة نظر|e
 L|5
 p|84
-silence|صمت|n
-awkward|غير مريح / غريب|a
+silence|صمت|n|peace / quietness|noise
+distraction|تشتيت / تشويش|n|confusion|concentration / focus
+awkward|غير مريح / غريب|a|difficult / uncomfortable|pleasant / comfortable
+frustrated|محبط / منزعج|a|disappointed|satisfied / delighted
 reconnect|يعيد التواصل|v
+meaningful|معبِّر / ذو مغزى|a|useful / significant|meaningless
 due to|بسبب|x
-distraction|تشتيت / تشويش|n
-frustrated|محبط / منزعج|a
-meaningful|معبِّر / ذو مغزى|a
 gesture|إشارة / إيماءة|n
+emotions|مشاعر|n
 disappear|يختفي|v
+speech|حديث / حوار|n
 distant|بعيد|a
-nod|يومئ برأسه للموافقة|v
-discipline|انضباط / نظام|n
-argument|جدال|n
 laughter|ضحك|n
+nod|يومئ برأسه للموافقة|v
+disagreement|نزاع / خلاف|n
+act|عمل / فعل|n
+traditions|عادات|n
+discipline|انضباط / نظام|n|control / order|chaos / disorder
+argument|جدال|n
+distracted|مشتت / مشوش|a
+p|85
+strange|غريب|a|unusual / weird|usual / common
+embarrassing|محرج|a|uncomfortable|comfortable
+s|Collocations: متلازمات لفظية
+break silence|يكسر حاجز الصمت|c
+nod head|يهز رأسه بالموافقة|c
+have arguments|يدخل في خلافات|c
+feel awkward|يبدو غريبًا|c
+pay attention|ينتبه|c
+spend money|ينفق مالًا|c
+show emotion|يظهر العاطفة|c
+build relationship|يبني علاقة|c
+s|تعبيرات وحروف جر
+p|87
+seem frustrated|يبدو محبطًا|e
+act of communication|خطوة للتواصل|e
+too busy to talk|مشغول لدرجة لا يستطيع التحدث|e
+feel like|يشعر كما لو|e
+across from|أمام / على الجانب الآخر من|e
+try something different|يجرب شيئًا مختلفًا|e
+put down|ينزل / يخفض|e
+start of|بداية لـ|e
+instead of|بدلًا من|e
+speak up|يرفع صوته / يتحدث بصوت عالٍ|e
+push the food around|يقلب الطعام|e
+argument over|جدال حول|e
 L|6
 p|91
 honest|أمين|a
+deal|صفقة / اتفاق / أمر كبير|n
 argue|يناقش / يجادل|v
-absolutely|بالتأكيد|d
-deal|صفقة / اتفاق|n
 tough|قاسٍ / صعب|a
+absolutely|بالتأكيد|d
 totally|كليًّا / بالكامل|d
+happier|أكثر سعادة|a
 proper|ملائم / مناسب|a
+glad|سعيد|a|pleased / happy / delighted|unhappy / upset
 determination|عزيمة / إصرار|n
+feelings|مشاعر|n
+importance|أهمية|n
 courage|شجاعة|n
-doubt|شك|n
+fix|يصلح|v|repair / mend|damage / break
+doubt|شك|n|uncertainty|trust / belief
 rebuild|يعيد بناء|v
+fight|يقاتل|v
+s|Collocations: متلازمات لفظية
+take courage|يتطلب شجاعة|c
+say sorry|يعتذر|c
+share ideas|يتشارك الأفكار|c
+stay calm|يبقى هادئًا|c
+stay close|يبقى قريبًا|c
+s|تعبيرات وحروف جر
+p|94
+I totally agree|أوافق كليًّا|e
+Right?|أليس كذلك؟|e
+a big deal|أمر مهم / مشكلة كبيرة|e
+so true|صحيح جدًّا|e
+for sure|بالطبع / بالتأكيد|e
+take a real conversation|تتطلب حوارًا حقيقيًّا|e
+get mixed up|يختلط عليه الأمر|e
+talk openly|يتحدث بصراحة|e
+I totally get that|أنا أتفهم ذلك بشكل كامل|e
+no doubt|بلا شك|e
+end up|ينتهي به الأمر|e
+honest about|أمين بشأن|e
+upset with|متضايق من|e
+close to|قريب من|e
 L|7
 p|113
-Artificial Intelligence|الذكاء الاصطناعي|n
-limit|حد / قيد|n
-replacement|استبدال|n
-algorithm|خوارزمية|n
-poem|قصيدة|n
+Artificial Intelligence (AI)|الذكاء الاصطناعي|n
 basic|بسيط / بدائي|a
-advanced|متطور / متقدم|a
+robot|إنسان آلي|n
+advanced|متطور / متقدم|a|developed / modern|basic / simple
+limit|حد / إطار / قيد|n
 behavior|سلوك|n
+replacement|استبدال|n
+humans|البشر|n
+task|مهمة / وظيفة|n
 innovation|ابتكار / إبداع|n
+algorithm|الخوارزمية|n
 compose|يؤلِّف|v
+poem|قصيدة|n
 virtual|افتراضي|a
+machine|آلة / ماكينة|n
+brain|مخ|n
+factory|مصنع|n
+smart|ذكي|a
 surgery|عملية جراحية|n
+program|يبرمج / برنامج|v
+replace|يحل محل / يستبدل|v
+control|يتحكم|v
+benefits|فوائد|n
 vacuum cleaner|مكنسة كهربائية|n
 global|دولي / عالمي|a
+automate|يشغل آليًّا|v
 personalize|يخصص|v
+field|مجال|n
 transform|يغير / يحول|v
-pattern|نمط / نموذج|n
+pattern|نمط / نموذج / أسلوب|n
+healthcare|رعاية صحية|n
 diagnose|يشخِّص المرض|v
 p|114
-efficient|فعَّال / ذو كفاءة|a
+error|خطأ|n
 enhance|يدعم / يعزز|v
+customer service|خدمة عملاء|n
+reduce|يقلل|v|decrease|increase / enhance
+efficient|فعَّال / ذو كفاءة|a
+efficiency|كفاءة / جودة|n
+climate change|التغير المناخي|n
+emotions|مشاعر|n
+creative|مبدع / مبتكر|a|imaginative / innovative|unimaginative / boring
+allow|يسمح|v|let / permit|stop / forbid
+expensive|غالي الثمن|a|costly|cheap / inexpensive
+s|Collocations: متلازمات لفظية
+do tasks|يؤدي مهام|c
+get tired|يشعر بالتعب|c
+make decisions|يتخذ قرارات|c
+make art|يصمم أعمالًا فنية|c
+make advertisement|يعمل إعلانًا|c
+solve math problems|يحل أسئلة حسابية|c
+diagnose a disease|يشخص مرضًا|c
+follow orders|يتبع الأوامر|c
+compose music|يؤلف موسيقى|c
+s|تعبيرات وحروف جر
+p|118
+human-made|من صنع البشر|e
+automating tasks|ينفذ مهام آليًّا|e
+in our daily life|في حياتنا اليومية|e
+invite to an event|يدعو لمناسبة|e
+know about|يعرف عن|e
+across many fields|في مجالات عديدة|e
+self-driving car|سيارة ذاتية القيادة|e
+limits of|حدود لـ / قيود لـ|e
+personalized learning|التعلم الشخصي|e
 L|8
 p|128
-surprising|مفاجئ / غريب|a
-confused|متحير / مرتبك|a
-feedback|تعليق / تغذية راجعة|n
-shiny|لامع / مضيء|a
-customize|يخصص / يعدِّل|v
-instantly|على الفور / حالًا|d
+surprising|مفاجئ / غريب|a|amazing / wonderful|normal / common
+shiny|لامع / مضيء|a|bright|dim / dark
+confused|متحير / مرتبك|a|puzzled / distracted|clear / confident
+customize|يخصص / يعدِّل|v|adjust / modify|generalize
+feedback|تعليق / تقييم / تغذية راجعة|n
+instantly|على الفور / حالًا|d|immediately|slowly
+check|يفحص|v
 extra|إضافي|a
-congratulate|يهنئ|v
+return|يعود|v
+practice|تدريب / تمرين|n
+wait|ينتظر|v
+helpful|متعاون|a
+smile|يبتسم|v
+congratulate|يهنئ / يقدم التهنئة|v
+notice|يلاحظ|v|observe / see|ignore / neglect
+instant|فوري|a
 instead|بدلًا من ذلك|d
+connection|اتصال / صلة|n
+p|129
+replace|يستبدل / يحل محل|v|exchange / swap|keep
+aware|واعٍ / مدرك|a|mindful / knowledgeable|unaware / ignorant
+s|Collocations: متلازمات لفظية
+feel tired|يشعر بالتعب|c
+check homework|يراجع الواجب المنزلي|c
+s|تعبيرات وحروف جر
+p|131
+walk into|يدخل إلى|e
+in a special way|بشكل مميز|e
+at the front of|في مقدمة|e
+at the end of|في نهاية|e
+each of|كل من|e
+wait long for|ينتظر وقتًا طويلًا من أجل|e
+replace completely|يستبدل تمامًا|e
+aware of|على دراية بـ|e
+miss|يفتقد شخصًا / يفوته (مواصلات)|e
+mess|فوضى|e
+lose|يفقد شيئًا|e
 L|9
 p|135
 creativity|إبداع|n
+powerful|قوي|a|strong / effective|powerless / weak
 instant|فوري|a
-recognize|يتعرف على / يميز|v
-chance|فرصة|n
 drone|طائرة بدون طيار|n
+recognize|يتعرف على / يميز|v|identify / realize|ignore
 assist|يساعد|v
-definitely|بالتأكيد|d
+chance|فرصة|n
+protect|يحمي|v
+definitely|بالتأكيد|d|certainly / surely|probably / possibly
+maybe|ربما|d
 risk|مخاطرة|n
-fluency|الطلاقة|n
 accuracy|الدقة|n
-involve|يتضمن / يشمل|v
+fluency|الطلاقة|n
+involve|يتضمن / يشمل|v|include|exclude
+worried|قلق|a
+mistakes|أخطاء|n
 deliveries|عمليات التوصيل|n
+rules|قواعد|n
 safely|بأمان|d
+p|136
+exciting|رائع / مثير|a|wonderful / interesting|boring
+clear|واضح|a|obvious / apparent|unclear / hidden
+s|Collocations: متلازمات لفظية
+p|135
+do a job|يقوم بوظيفة|c
+do surgeries|يجري عمليات جراحية|c
+recognize emotions|يتعرف على المشاعر|c
+grow closer|يصبح أكثر قربًا|c
+make easier|يجعل أسهل|c
+make a mistake|يرتكب خطأ|c
+make deliveries|يقوم بتوصيل الطلبات|c
+create chances|يخلق فرصًا|c
+create rules|يضع قواعد|c
+s|تعبيرات وحروف جر
+p|138
+keep ... safe|يبقي ... بأمان|e
+hear about|يسمع عن|e
+go further|يذهب بعيدًا|e
+ease of communication|سهولة التواصل|e
+sound amazing|يبدو رائعًا|e
+in different ways|بطرق مختلفة|e
+focus on|يركز على|e
+customized to|مصمم خصيصًا لـ|e
+talk to you later|سأتحدث إليك لاحقًا|e
+s|Review 1: كلمات المراجعة
+personal development|التطوير الذاتي|n
+present|يقدم / يعرض|v
+research|يبحث|v
+struggling|مكافح|a
+innovative|إبداعي / مبتكر|a
+improvement|تطوير / تحسن|n
+fair|معرض|n
+management|إدارة|n
+energy|طاقة|n
+wonders|عجائب|n
+solar power|طاقة شمسية|n
+New Administrative Capital|العاصمة الإدارية الجديدة|n
+impressive|مبهر|a
+rapidly|بسرعة|d
+invest|يستثمر|v
+solar farm|مزرعة طاقة شمسية|n
+high-speed|عالي السرعة|a
 L|10
 p|161
+screen time|وقت استخدام الشاشة|n
+smart citizens|مواطنون رقميون|n
 scroll|يتصفح|v
-entertainment|ترفيه / تسلية|n
-physical|بدني / جسدي|a
-side effects|آثار جانبية|n
 expert|خبير / متخصص|n
-balance|يوازن / توازن|v
+entertainment|ترفيه / تسلية|n|enjoyment|boredom
+balance|يوازن / توازن|v|adjust / harmony|imbalance
+physical|بدني / جسدي|a
 mentally|عقليًّا / ذهنيًّا|d
-cutting-edge|متطور / رائد|a
+designer|مصمم|n
+cutting-edge|متطور / رائد|a|advanced / modern|undeveloped / outdated
+side effects|آثار جانبية|n
 distractions|عوامل التشتت|n
-teenagers|مراهقون|n
+total|إجمالي / كامل|a
+trouble sleeping|مشاكل في النوم|n
+affect|يؤثر|v
+skill|مهارة|n
+headache|صداع / ألم الرأس|n
+stressed|متوتر|a
+teenagers = teens|مراهقون|n
 recommend|يوصي بـ|v
+focused|منتبه / مركِّز|a
 wisely|بحكمة|d
+managing|إدارة|n
+leader|قائد|n
+monorail|قطار أحادي السكة (المونوريل)|n
 habit|عادة|n
-monorail|قطار أحادي السكة|n
+Administrative Capital|العاصمة الإدارية|n
+moving forward|التقدم|n
+p|162
+useful|مفيد / مثمر|a|effective / helpful|ineffective
+modern|متطور|a
+smart|ذكي / حديث|a
+distracted|مشتت / مشوش|a|interrupted / disturbed|focused / alert / concentrated
+s|Collocations: متلازمات لفظية
+take breaks|يأخذ فترات راحة|c
+build a habit|يكتسب عادة|c
+do activities|يمارس أنشطة|c
+do schoolwork|يقوم بأداء الواجبات المدرسية|c
+lose focus|يفقد التركيز|c
+cause headaches|يسبب صداعًا|c
+cause trouble sleeping|يسبب اضطرابات في النوم|c
+spend time|يقضي وقتًا|c
+s|تعبيرات وحروف جر
+p|165
+away from screens|بعيدًا عن الشاشات|e
+keep your mind healthy|يحافظ على صحة عقلك|e
+turn off|يطفئ|e
+be used for|يستخدم في|e
+during meals|أثناء الوجبات|e
+balance ... with ...|يوازن ... مع ...|e
+get ready|يستعد|e
+scroll through|يتصفح خلال|e
 L|11
 p|177
-shocked|مندهش / مصدوم|a
+shocked|مندهش / مصدوم|a|surprised|calm
+realize|يدرك / يفهم|v|understand / grasp|misunderstand / ignore
 notifications|إشعارات / تنبيهات|n
+stressed|مجهد / متوتر|a|anxious / worried / upset|relaxed
 in control|مسيطر / متحكم|a
-realize|يدرك / يفهم|v
 bedtime|وقت النوم|n
-journal|يوميات / مفكرة|n
 report|تقرير / بيان|n
+plan|يخطط / خطة|v
+journal|يوميات / مفكرة|n
+hope|يأمل / أمل|v
 believe|يصدق / يؤمن|v
+improve|يتحسن|v
+turn off|يطفئ / يغلق|v|shut off / switch off|switch on / turn on
+s|Collocations: متلازمات لفظية
+make a change|يحدث تغييرًا|c
+make a plan|يضع خطة|c
+have time|يحدد وقتًا|c
+keep away|يبعد|c
+s|تعبيرات وحروف جر
+p|178
+little by little|تدريجيًّا|e
+in person|شخصيًّا / وجهًا لوجه|e
+pick up|يلتقط|e
+feel stressed|يشعر بالتوتر|e
+feel in control|يشعر بالتحكم / بالسيطرة|e
 L|12
 p|182
-outdoor|في الهواء الطلق|a
-waste|يهدر / يضيع|v
-distract|يشتت / يصرف الانتباه|v
+outdoor|خارجي / في الهواء الطلق|a
 distracted|مشتت / مشوش|a
+waste|يهدر / يضيع|v
+technological|تكنولوجي|a
+goal|هدف|n
+scrolling|تصفح|n
+distract|يشتت / يصرف الانتباه|v
 explore|يستكشف|v
 timer|مؤقِّت|n
+avoid|يتجنب|v
+manage|يدير / يتحكم|v|control|neglect
 annoying|مزعج|a
+successful|ناجح|a
+history|تاريخ|n
 recently|مؤخرًا / حديثًا|d
+The Grand Egyptian Museum|المتحف المصري الكبير|n
 culture|ثقافة|n
-specific|محدد / دقيق|a
-achieve|يحقق|v
 prepare|يُعِد / يجهز|v
+specific|محدد / دقيق|a|exact / definite|unclear / non-specific
+reduce|يقلل|v|decrease / limit|increase
+s|Collocations: متلازمات لفظية
+achieve goals|يحقق أهدافًا|c
+set a time|يحدد وقتًا|c
+feel connected|يشعر بالتواصل|c
+have fun|يمرح|c
+spend time|يقضي وقتًا|c
+find balance|يحقق توازنًا|c
+s|تعبيرات وحروف جر
+p|183
+indoor|داخلي|e
+indoors|بالداخل|e
+outdoors|بالخارج|e
+set a timer for|يضبط المؤقت لـ|e
+according to|وفقًا لـ|e
+get more done|ينجز المزيد من الأعمال|e
+get good sleep|ينام جيدًا|e
+I see.|أفهم ذلك|e
+on time|في الوقت المحدد|e
 L|13
 p|202
-schedule|جدول مواعيد|n
-stylish|عصري / أنيق|a
-prototype|نموذج أولي|n
-practical|عملي / تطبيقي|a
-point of view|وجهة نظر|n
+schedule|جدول مواعيد / برنامج|n
+creativity|ابتكار / إبداع|n
+stylish|عصري / أنيق|a|smart / fashionable|old-fashioned
 design sprint|ورشة تصميم مكثفة|n
+prototype|نموذج أولي|n
 brainstorm|يولد أفكارًا بالعصف الذهني|v
+crazy|غريب / مبالغ فيه|a
 comfort|راحة / رفاهية|n
+practical|عملي / تطبيقي|a|effective|impractical / imaginative
 ideation|توليد الأفكار|n
+point of view|وجهة نظر|n
+solution|حل|n
+problem-solver|شخص يجيد حل المشكلات|n
+curiosity|فضول / حب الاستطلاع|n|interest / concern|disinterest
+designer|مصمم|n
+sprint|جلسة / فترة تصميم|n
+model|نموذج مجسم|n
+design|يصمم / تصميم|v
 function|وظيفة / غرض|n
 interact|يتفاعل|v
+safety|أمان|n|security|danger
+test|يختبر / اختبار|v
+backpack|حقيبة ظهر|n
+organize|ينظم|v
+impossible|مستحيل|a
+interview|يجري مقابلة شخصية|v
 layout|تصميم / تنسيق|n
-fancy|فاخر / راقٍ|a
 express|سريع|a
+fancy|فاخر / راقٍ|a
 define|يحدد / يعرِّف|v
+p|203
+design thinking|التفكير التصميمي / صياغة الأفكار|n
+s|Collocations: متلازمات لفظية
+build a prototype|يبني نموذجًا أوليًّا|c
+define a problem|يحدد مشكلة|c
+brainstorm ideas|يقوم بعصف ذهني للأفكار|c
+s|تعبيرات وحروف جر
+p|206
+weather|الطقس|e
+whether|سواء / ما إذا كان|e
+beside|بجانب / بجوار|e
+besides|بالإضافة إلى ذلك|e
+fun to use|ممتع للاستخدام|e
+the hardest part of|الجزء الأصعب من|e
+interact with|يتفاعل مع|e
+interested in|مهتم بـ|e
+in the same way|بنفس الطريقة|e
+test with|يجري اختبارًا على|e
+take too long to|يستغرق وقتًا طويلًا لـ|e
+designed for|مصمم من أجل|e
 L|14
 p|216
-buddy|صديق / رفيق|n
+buddy|صديق / رفيق|n|friend / companion / mate|enemy / opponent
 newcomers|الوافدون الجدد|n
+real|حقيقي|a
+feelings|مشاعر|n
+test|يختبر|v
 confused|مرتبك|a
 closely|عن قرب / بعناية|d
-nervous|متوتر|a
-corner|ركن|n
+break|فترة راحة|n
+nervous|متوتر|a|upset / worried|relaxed / calm
 notice|يلاحظ|v
+corner|ركن|n
 challenge|تحدٍّ|n
-welcome|يرحب بـ|v
+welcome|يرحب بـ|v|greet|reject / refuse
+s|تعبيرات وحروف جر
+p|217
+look at|ينظر إلى|e
+look|يبدو|e
+look for|يبحث عن|e
+look after|يعتني بـ|e
+watch closely|يراقب عن قرب|e
+write down|يدوِّن|e
+during the break|خلال فترة الراحة|e
+see through their eyes|يفهم من خلال أعينهم|e
 L|15
 p|221
-perfect|مثالي / تام|a
-process|عملية (سلسلة خطوات)|n
+perfect|مثالي / تام|a|ideal / exact|imperfect
+steps|خطوات|n
+process|عملية (سلسلة من الخطوات)|n
+user|مستخدم|n
 make sense|له معنى / منطقي|v
 reminder|رسالة تذكير / تنبيه|n
-come up with|يبتكر فكرة|v
-improve|يحسن / يطور|v
+model|نموذج|n
+improve|يحسن / يطور|v|develop|worsen
 chart|مخطط|n
+print|يطبع|v
 feedback|تغذية راجعة|n
 space|مساحة|n
+come up with|يبتكر|v
+s|تعبيرات وحروف جر
+p|223
+operation|عملية جراحية / تشغيل آلة|e
+come next|يأتي بعد ذلك|e
+a little bit|قليلًا|e
+I got it|لقد فهمت|e
+it doesn't work|معطل / لا يعمل|e
+make it better = improve|يقوم بتحسينه|e
 L|16
 p|242
 moral|أخلاقي / مغزى|a
+honestly|بصدق / بصراحة|d
 empathy|تعاطف|n
-critically|بشكل نقدي|d
-spark|يحفز / يلهم|v
-aware|واعٍ / مدرك|a
-various|متنوع / مختلف|a
 unfair|غير عادل / ظالم|a
+conflict|صراع / نزاع|n|disagreement / argument|agreement / peace
 stuck|عالق / ملتصق|a
+critically|بشكل نقدي|d
 debate|مناظرة / جدال|n
+spark|يحفز / يلهم|v|stimulate / inspire|discourage / prevent
 recommendation|توصية / اقتراح|n
+aware|واعٍ / مدرك|a|mindful|unaware / ignorant
 narrative story|قصة سردية|n
+various|متنوع / مختلف|a|different / several|similar / the same
+character|شخصية في رواية|n
+minds|عقول|n
 valuable|ذو قيمة|a
+awareness|وعي|n
 wise|حكيم|a
 imagination|خيال|n
+social|اجتماعي|a
+emotionally|عاطفيًّا|d
+benefit|فائدة|n
+disagree|يختلف / يرفض|v
+respectful|محترم|a
 expect|يتوقع|v
 breath|نَفَس|n
+argument|جدال / حجة|n
+p|243
+powerful|ذو تأثير / فعال|a|effective|powerless / ineffective
+respond|يرد / يستجيب|v|react / reply|ignore / neglect
+s|Collocations: متلازمات لفظية
+solve a conflict|يحل صراعًا|c
+stay calm|يبقى هادئًا|c
+stay respectful|يبقى محترمًا|c
+spark imagination|يحفز الخيال|c
+take a breath|يأخذ نفسًا|c
+get angry|يغضب|c
+get upset|يتضايق|c
+s|تعبيرات وحروف جر
+p|246
+go through problems|يمر بمشاكل|e
+at first|في البداية|e
+enter the mind|يفهم طريقة تفكير|e
+speak up|يتحدث بصوت عالٍ|e
+defined as|يُعرف كـ|e
+disagree with|يختلف مع|e
+in the end|في النهاية|e
 L|17
 p|258
+forest|غابة|n
 elements|عناصر|n
 retell|يعيد سرد|v
+voice|صوت بشري|n
 crow|غراب|n
+sweet|حلو / عذب|a
 beak|منقار|n
 imaginary|خيالي / غير حقيقي|a
+sing|يغني|v
+catch|يمسك / يلحق|v
+run away|يهرب|v
+fall|يسقط / يقع|v
+s|Types of stories: أنواع القصص
 fiction|قصص خيالية|n
 non-fiction|قصص واقعية|n
 folk stories|قصص شعبية|n
+adventure stories|قصص مغامرات|n
+comic stories|قصص مضحكة / كوميدية|n
+historical stories|قصص تاريخية|n
 fables|حكايات رمزية|n
-setting|زمان ومكان القصة|n
-run away|يهرب|v
+s|Story elements: عناصر القصة
+setting|مكان وزمان القصة|n
+characters|شخصيات القصة|n
+conflict|الصراع|n
+solution|الحل|n
 L|18
 p|263
-fictional|خيالي|a
-greedy|طماع / جشع|a
-bone|عظمة|n
+fictional|خيالي / غير حقيقي|a|imaginary / unreal|real / true
+bridge|جسر / كوبري|n
+greedy|جشع / طماع|a|selfish|generous
 bark|ينبح|v
+bone|عظمة|n
 shadow|ظل / خيال|n
-stream|جدول مياه صغير|n
-wag|يهز ذيله|v
-tasty|لذيذ الطعم|a
+stream|جدول مائي / نهر صغير|n
+wag|يحرك ذيله|v
+life lesson|درس في الحياة|n
+deep|عميق|a
+tasty|لذيذ الطعم|a|delicious / yummy|tasteless / horrible
 wooden|خشبي|a
 proudly|بفخر|d
-sparkling|متلألئ / لامع|a
-frighten|يخيف|v
+sparkling|لامع / متلألئ|a
+discover|يكتشف|v
+frighten|يخيف / يرعب|v|terrify|comfort
+s|تعبيرات وحروف جر
+p|264
+park|حديقة عامة / يركن السيارة|e
+walk across|يمشي عبر|e
+fall into|يسقط في|e
+over a stream|فوق مجرى مائي|e
+carry a message|تحمل رسالة أو مغزى|e
+sharing experiences|مشاركة الخبرات|e
+s|Review 2: كلمات المراجعة
+limits|حدود|n
+suggest|يقترح|v
+eco-friendly|صديق للبيئة|a
+fertilizer|سماد|n
+agriculture|زراعة|n
+productive|منتج|a
+impact|يؤثر|v
+benefits|فوائد|n
+opportunities|فرص|n
+mental health|الصحة العقلية|n
+access|يحصل / يصل|v
+collaborate|يتعاون|v
+effect|تأثير|n
+performance|أداء|n
+planning|تخطيط|n
+stress|توتر|n
+method|أسلوب / طريقة|n
+ambition|طموح|n
+progress|تقدم|n
+strict|صارم / حازم|a
+greed|طمع|n

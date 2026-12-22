@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
 import 'notifications.dart';
+import 'quiz.dart';
 
 /// أيام الأسبوع بالترتيب المصري: السبت أولًا.
 const dayNames = ['السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'];
@@ -65,6 +66,11 @@ class AppStore extends ChangeNotifier {
   Map<String, List<int>> quizSeen = {};
   // درجات الامتحانات: كل درس (أو امتحان سريع) وآخر درجاته {s: الدرجة، n: من كام، d: التاريخ}
   Map<String, List<Map<String, dynamic>>> quizScores = {};
+  // دروس علّم بنفسه إنها خلصت: رقم الدرس ← الصفحة اللي كان واقف عندها قبلها
+  Map<String, int> lessonsDone = {};
+  // الكلمات اللي اختارها بالنجمة عشان تظهرله ليلة الامتحان، لكل مادة
+  Map<String, List<String>> examWords = {};
+  bool lessonPace = false; // اتظبط عدد صفحات الجلسة على نهايات الدروس
 
   /// بعد كام يوم المراجعة ترجع، خطوة بخطوة.
   static const reviewDays = [1, 3, 7, 14];
@@ -92,6 +98,16 @@ class AppStore extends ChangeNotifier {
       }
     }
     _markMissed();
+    if (!lessonPace) {
+      // أول مرة بعد التحديث: نظبط السرعة عشان الجلسات تقف عند نهاية الدرس ومع كده يلحق ميعاده
+      for (final s in subjects) {
+        if (s.hasPlan && s.pagesPerSession > 0 && s.remainingPages > 0) {
+          s.pagesPerSession =
+              paceFor(s, s.currentPage, s.toPage, (s.remainingPages / s.pagesPerSession).ceil());
+        }
+      }
+      lessonPace = true;
+    }
     _refreshPages();
   }
 
@@ -118,6 +134,10 @@ class AppStore extends ChangeNotifier {
         .map((k, v) => MapEntry('$k', (v as List).map((e) => (e as num).toInt()).toList()));
     quizScores = (j['quizScores'] as Map? ?? {})
         .map((k, v) => MapEntry('$k', (v as List).map((e) => Map<String, dynamic>.from(e as Map)).toList()));
+    lessonsDone = (j['lessonsDone'] as Map? ?? {}).map((k, v) => MapEntry('$k', (v as num).toInt()));
+    examWords = (j['examWords'] as Map? ?? {})
+        .map((k, v) => MapEntry('$k', (v as List).map((e) => '$e').toList()));
+    lessonPace = j['lessonPace'] ?? false;
   }
 
   Future<void> _save() async {
@@ -144,6 +164,9 @@ class AppStore extends ChangeNotifier {
         'cardReminderHour': cardReminderHour,
         'quizSeen': quizSeen,
         'quizScores': quizScores,
+        'lessonsDone': lessonsDone,
+        'examWords': examWords,
+        'lessonPace': lessonPace,
       }),
     );
   }
@@ -275,12 +298,68 @@ class AppStore extends ChangeNotifier {
       return;
     }
     final total = totalSessionsUntilTarget(s, perWeek: perWeek);
-    s.pagesPerSession = total == 0 ? 0 : (s.remainingPages / total).ceil();
+    s.pagesPerSession = total == 0 ? 0 : paceFor(s, s.currentPage, s.toPage, total);
+  }
+
+  /// آخر صفحة في كل درس (بأرقام الكتاب المرفوع). فاضية لو المادة مالهاش دروس معروفة.
+  Set<int> _lessonEnds(Subject s) {
+    final b = QuizBank.cached(s.id)?.bounds(s) ?? const [];
+    if (b.isEmpty) return const {};
+    return {
+      for (final x in b) x.$3,
+      // المقدمة الطويلة قبل أول درس (زي مراجعة العربي) تتحسب لوحدها
+      if (b.first.$2 > 10) b.first.$2 - 1,
+    };
+  }
+
+  /// لو الصفحة جوه درس علّم إنه خلصه، بيرجع أول صفحة بعده.
+  int _afterDone(Subject s, int page) {
+    if (lessonsDone.isEmpty) return page;
+    var p = page;
+    for (final (l, a, b) in QuizBank.cached(s.id)?.bounds(s) ?? const <(QuizLesson, int, int)>[]) {
+      if (p >= a && p <= b && lessonsDone.containsKey(l.id)) p = b + 1;
+    }
+    return p;
+  }
+
+  /// كام جلسة محتاجها من start لـ limit لو كل جلسة n صفحة وبتقف عند نهاية الدرس.
+  int sessionsNeeded(Subject s, int start, int limit, int n) {
+    if (n <= 0) return 0;
+    var p = _afterDone(s, start);
+    var count = 0;
+    while (p <= limit) {
+      final part = _take(s, p, n, limit);
+      if (part == null) break;
+      count++;
+      p = _afterDone(s, part.$2 + 1);
+    }
+    return count;
+  }
+
+  /// عدد صفحات الجلسة اللي يخليه يخلص في [total] جلسة، مع الوقوف عند نهاية كل درس.
+  /// لو مش ممكن من غير جلسات طويلة أوي، بيرجع أقرب حاجة ليها.
+  int paceFor(Subject s, int start, int limit, int total) {
+    if (total <= 0) return 0;
+    final pages = s.countStudy(start, limit);
+    if (pages <= 0) return 0;
+    final base = (pages / total).ceil();
+    var best = base;
+    var bestCount = sessionsNeeded(s, start, limit, base);
+    for (var n = base + 1; bestCount > total && n <= base * 2 + 1; n++) {
+      final c = sessionsNeeded(s, start, limit, n);
+      if (c < bestCount) {
+        best = n;
+        bestCount = c;
+      }
+    }
+    return best;
   }
 
   /// يوزع الصفحات الباقية على الجلسات الجاية بالترتيب.
   /// بيتخطى صفحات الأسئلة، وبيرجع (أول صفحة، آخر صفحة) لعدد n صفحة مذاكرة.
-  (int, int)? _take(Subject subj, int start, int n, int limit) {
+  /// وبيقف عند آخر صفحة في الدرس، فالجلسة الواحدة ما بتدخلش على الدرس اللي بعده.
+  (int, int)? _take(Subject subj, int start, int n, int limit, {bool byLesson = true}) {
+    final ends = byLesson ? _lessonEnds(subj) : const <int>{};
     var q = start;
     while (q <= limit && !subj.isStudyPage(q)) {
       q++;
@@ -294,7 +373,15 @@ class AppStore extends ChangeNotifier {
         got++;
         last = q;
       }
+      if (ends.contains(q)) return (first, last);
       q++;
+    }
+    // لو فاضل في الدرس صفحة أو اتنين بس، ياخدهم في نفس الجلسة بدل جلسة لوحدهم
+    for (var e = q; e <= limit; e++) {
+      if (!ends.contains(e)) continue;
+      final left = subj.countStudy(last + 1, e);
+      if (left > 0 && left <= n ~/ 3) last = e;
+      break;
     }
     return (first, last);
   }
@@ -307,6 +394,15 @@ class AppStore extends ChangeNotifier {
           .toList()
         ..sort((a, b) => a.start.compareTo(b.start));
 
+      if (subj.hasPlan && subj.currentPage <= subj.toPage) {
+        subj.currentPage = min(_afterDone(subj, subj.currentPage), subj.toPage + 1);
+      }
+      if (subj.hasCatchUp) {
+        subj.catchCurrent = min(_afterDone(subj, subj.catchCurrent), subj.catchTo + 1);
+        if (!subj.hasCatchUp) {
+          sessions.removeWhere((x) => x.subjectId == subj.id && x.catchUp && x.status == 'planned');
+        }
+      }
       var p = subj.currentPage;
       // لما الصفحات الجديدة تخلص، الجلسات الباقية بتبقى مراجعة شاملة للي اتذاكر
       final studiedTo = subj.studiedTo;
@@ -318,13 +414,14 @@ class AppStore extends ChangeNotifier {
             : null;
         (int, int)? rev;
         if (fresh == null && subj.hasPlan && studiedTo >= subj.fromPage) {
-          rev = _take(subj, r, chunk, studiedTo) ?? _take(subj, subj.fromPage, chunk, studiedTo);
+          rev = _take(subj, r, chunk, studiedTo, byLesson: false) ??
+              _take(subj, subj.fromPage, chunk, studiedTo, byLesson: false);
         }
         if (fresh != null) {
           s.fromPage = fresh.$1;
           s.toPage = fresh.$2;
           s.review = false;
-          p = fresh.$2 + 1;
+          p = _afterDone(subj, fresh.$2 + 1);
         } else if (rev != null) {
           s.fromPage = rev.$1;
           s.toPage = rev.$2;
@@ -348,7 +445,7 @@ class AppStore extends ChangeNotifier {
         if (part != null) {
           s.fromPage = part.$1;
           s.toPage = part.$2;
-          c = part.$2 + 1;
+          c = _afterDone(subj, part.$2 + 1);
         } else {
           s.fromPage = 0;
           s.toPage = 0;
@@ -453,8 +550,7 @@ class AppStore extends ChangeNotifier {
     s.catchFrom = from;
     s.catchTo = to;
     s.catchCurrent = from;
-    final pages = s.countStudy(from, to);
-    s.catchPps = times.isEmpty ? 0 : (pages / times.length).ceil();
+    s.catchPps = times.isEmpty ? 0 : paceFor(s, from, to, times.length);
     for (final t in times) {
       sessions.add(Session(id: nextId++, subjectId: s.id, start: t, minutes: sessionMinutes, catchUp: true));
     }
@@ -831,6 +927,34 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
     await _save();
     return card;
+  }
+
+  /// «أنا خلصت الدرس ده»: لدرس أخده في المدرسة أو من كتاب ورق.
+  Future<void> markLesson(Subject s, QuizBank b, QuizLesson l, bool done) async {
+    if (done) {
+      lessonsDone[l.id] = s.currentPage;
+    } else {
+      final was = lessonsDone.remove(l.id) ?? 0;
+      final from = b.bookPage(s, l.from);
+      final to = b.bookPage(s, l.to);
+      // لو التعليم هو اللي عدّاه من الدرس، نرجّعه مكان ما كان
+      if (from != null && to != null && was >= from && was <= to && s.currentPage == to + 1) s.currentPage = was;
+    }
+    await _commit();
+  }
+
+  bool isExamWord(String subjectId, String key) => examWords[subjectId]?.contains(key) ?? false;
+
+  Future<void> setExamWords(String subjectId, Iterable<String> keys, bool on) async {
+    final set = {...?examWords[subjectId]};
+    if (on) {
+      set.addAll(keys);
+    } else {
+      set.removeAll(keys.toSet());
+    }
+    examWords[subjectId] = set.toList();
+    notifyListeners();
+    await _save();
   }
 
   Future<void> finishQuiz(String id, double score, int total) async {

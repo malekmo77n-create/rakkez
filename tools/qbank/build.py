@@ -54,7 +54,7 @@ for sid,(fs,kf) in S.items():
             x=L[n-1]
             for q in Q:
                 q['p']=idx[q['p']]
-                if not x['from']<=q['p']<=x['to']:E('vocab page',n,q)
+                if not x['from']<=q['p']<=x['to']:E('vocab page',n,q['p'],x['to'])
                 if len(set(q['o']))!=4:E('vocab options',n,q)
             x['v']=T;x['vq']=Q
     json.dump(dict(pages=len(K),lessons=L),open(out+sid+'.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))

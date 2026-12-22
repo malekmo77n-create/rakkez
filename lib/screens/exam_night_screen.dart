@@ -68,6 +68,7 @@ class _ExamNightScreenState extends State<ExamNightScreen> {
         listenable: store,
         builder: (context, _) {
           final redCards = store.cards.where((c) => c.subjectId == s.id && (c.grade == 0 || c.lapses > 0)).toList();
+          final words = store.examWords[s.id]?.length ?? 0;
           final hard = s.hardPages.toList()..sort();
           String when = '';
           if (s.examDate != null) {
@@ -128,10 +129,10 @@ class _ExamNightScreenState extends State<ExamNightScreen> {
               if (vocabColumns(s).isNotEmpty)
                 _step(
                   5,
-                  vocabTitle(s),
-                  'كلمات كل درس، اختبر نفسك فيهم',
+                  'كلمات الامتحان',
+                  words == 0 ? 'لسه ما اخترتش كلمات. علّم عليها بالنجمة' : 'الـ$words كلمة اللي اخترتهم بالنجمة',
                   Icons.translate,
-                  () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VocabScreen(subject: s))),
+                  () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VocabScreen(subject: s, tab: words == 0 ? 0 : 1))),
                 ),
               _step(4, 'غلطاتي في كتاب الأسئلة', 'الصفحات اللي علّمت فيها بالأحمر، تحت', Icons.close_rounded, null),
               MistakesBox(subject: s),

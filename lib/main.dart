@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'dnd.dart';
 import 'notifications.dart';
+import 'quiz.dart';
 import 'screens/cards_screen.dart';
 import 'screens/free_time_screen.dart';
 import 'screens/main_shell.dart';
@@ -16,6 +17,7 @@ final store = AppStore();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await QuizBank.loadAll();
   await store.load();
   await Notif.init();
   // لو التطبيق اتقفل في نص جلسة، نرجّع «عدم الإزعاج» زي ما كان

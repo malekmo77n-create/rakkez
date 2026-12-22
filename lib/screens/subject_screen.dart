@@ -317,7 +317,8 @@ class _SubjectScreenState extends State<SubjectScreen> {
     final perWeek = store.sessionsPerWeek(s.id);
     final pages = (from > 0 && to >= from) ? s.countStudy(from, to) : 0;
     final sessions = store.totalSessionsUntilTarget(s, perWeek: perWeek, target: target);
-    final perSession = sessions > 0 && pages > 0 ? (pages / sessions).ceil() : 0;
+    final perSession = sessions > 0 && pages > 0 ? store.paceFor(s, from, to, sessions) : 0;
+    final needed = perSession > 0 ? store.sessionsNeeded(s, from, to, perSession) : 0;
     const priorities = ['قليل', 'عادي', 'تركيز عالي'];
 
     return Scaffold(
@@ -541,6 +542,13 @@ class _SubjectScreenState extends State<SubjectScreen> {
                       ],
                     ),
                   ),
+                  if (perWeek > 0 && needed > sessions)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                          'كل جلسة بتقف عند نهاية الدرس، فمحتاج حوالي $needed جلسة وعندك $sessions. زوّد المدة، أو كمّل بجلسات زيادة.',
+                          style: const TextStyle(fontSize: 13, color: kDanger, height: 1.5)),
+                    ),
                   if (perWeek == 0)
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
