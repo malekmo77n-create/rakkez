@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
 
 import '../models.dart';
+import '../page_bar.dart';
 import '../theme.dart';
 
 /// خط مرسوم على الصفحة. النقط محفوظة كنسبة من عرض وطول الصفحة (من 0 لـ 1).
@@ -87,6 +88,7 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
   ];
 
   late int page = widget.page;
+  int? back; // الصفحة اللي نط منها
   Map<int, List<Stroke>> data = {};
   PdfDocument? doc;
   Uint8List? image;
@@ -216,8 +218,25 @@ class _AnnotateScreenState extends State<AnnotateScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFE9EDF3),
       appBar: AppBar(
-        title: Text('حل صفحة $page'),
+        title: InkWell(
+          onTap: () async {
+            final p = await askPage(context, pageCount);
+            if (p == null || p == page || !mounted) return;
+            back ??= page;
+            await _go(p);
+          },
+          child: Text(pageCount > 0 ? 'صفحة $page من $pageCount' : 'صفحة $page'),
+        ),
         actions: [
+          if (back != null && back != page)
+            TextButton(
+              onPressed: () {
+                final b = back!;
+                back = null;
+                _go(b);
+              },
+              child: Text('ارجع لـ $back'),
+            ),
           IconButton(
             tooltip: 'تراجع',
             onPressed: strokes.isEmpty
