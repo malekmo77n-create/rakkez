@@ -124,9 +124,13 @@ class QuizBank {
   /// حدود الدروس بأرقام صفحات الكتاب المرفوع: (الدرس، أول صفحة، آخر صفحة).
   List<(QuizLesson, int, int)> bounds(Subject s) => [
         for (final l in lessons)
-          if (bookPage(s, l.from) != null && bookPage(s, l.to) != null)
-            (l, bookPage(s, l.from)!, bookPage(s, l.to)!),
+          if (lessonRange(s, l) case (final a, final b)) (l, a, b),
       ];
+
+  /// «ملخص الشرح»: غلاف وبعده كل درس في 3 صفحات بنفس ترتيب دروس الأسئلة.
+  static const summaryLessonPages = 3;
+  int get summaryPages => 1 + summaryLessonPages * lessons.length;
+  bool isSummary(Subject s) => s.pdfPath != null && s.pageCount == summaryPages;
 
   /// الفرق بين أرقام صفحات الأسئلة والكتاب المرفوع.
   /// null = الكتاب المرفوع مش هو ملف الشرح، فمش هنقول أرقام صفحات غلط.
@@ -139,8 +143,25 @@ class QuizBank {
     return null;
   }
 
+  /// أول وآخر صفحة للدرس في الكتاب المرفوع، أو null لو مش معروف.
+  (int, int)? lessonRange(Subject s, QuizLesson l) {
+    if (isSummary(s)) {
+      final first = 2 + summaryLessonPages * lessons.indexOf(l);
+      return (first, first + summaryLessonPages - 1);
+    }
+    final a = bookPage(s, l.from);
+    final b = bookPage(s, l.to);
+    return a == null || b == null ? null : (a, b);
+  }
+
   /// رقم صفحة الشرح في الكتاب المرفوع، أو null لو مش معروف.
+  /// في الملخص بنرجّع أول صفحة في الدرس اللي الصفحة دي منه.
   int? bookPage(Subject s, int page) {
+    if (isSummary(s)) {
+      var i = lessons.lastIndexWhere((l) => l.from <= page);
+      if (i < 0) i = 0;
+      return 2 + summaryLessonPages * i;
+    }
     final o = _offset(s);
     if (o == null) return null;
     final p = page - o;
@@ -151,9 +172,9 @@ class QuizBank {
   /// null = مش عارفين (مفيش خطة، أو الدرس قبل أول صفحة في خطته).
   (int, int)? progress(Subject s, QuizLesson l) {
     if (!s.hasPlan) return null;
-    final a = bookPage(s, l.from);
-    final b = bookPage(s, l.to);
-    if (a == null || b == null) return null;
+    final r = lessonRange(s, l);
+    if (r == null) return null;
+    final (a, b) = r;
     var read = 0;
     var total = 0;
     var known = false;

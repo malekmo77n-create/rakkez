@@ -371,8 +371,8 @@ class StudyLog {
 class ReviewItem {
   final String id;
   final String subjectId;
-  final int fromPage;
-  final int toPage;
+  int fromPage;
+  int toPage;
   DateTime due;
   int step;
 

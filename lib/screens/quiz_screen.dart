@@ -73,7 +73,7 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
 
   Future<void> _openLesson(QuizBank b, QuizLesson l, bool? studied) async {
     final s = store.subject(widget.subjectId);
-    final page = b.bookPage(s, l.from);
+    final page = b.lessonRange(s, l)?.$1;
     final important = [for (final q in l.questions) if (q.important) q];
     final choice = await showModalBottomSheet<String>(
       context: context,

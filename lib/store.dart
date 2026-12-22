@@ -490,16 +490,94 @@ class AppStore extends ChangeNotifier {
 
   // ---------- الكتاب والخطة ----------
 
-  Future<void> setBook(Subject s, String path, String name, int pageCount) async {
+  /// بيرجّع true لو نقل خطته من الكتاب القديم لنفس الدروس في الكتاب الجديد.
+  Future<bool> setBook(Subject s, String path, String name, int pageCount) async {
+    final bank = QuizBank.cached(s.id);
+    final oldCount = s.pageCount;
+    final before = bank?.bounds(s) ?? const <(QuizLesson, int, int)>[];
     s.pdfPath = path;
     s.pdfName = name;
     s.pageCount = pageCount;
+    var moved = false;
     if (!s.hasPlan) {
-      s.fromPage = 1;
+      s.fromPage = bank?.isSummary(s) ?? false ? 2 : 1; // صفحة 1 في الملخص غلاف
       s.toPage = pageCount;
-      s.currentPage = 1;
+      s.currentPage = s.fromPage;
+    } else if (oldCount != pageCount) {
+      final after = bank?.bounds(s) ?? const <(QuizLesson, int, int)>[];
+      if (before.isNotEmpty && after.isNotEmpty) {
+        _movePages(s, (p) => samePlace(before, after, p));
+        moved = true;
+      } else if (s.toPage > pageCount || s.catchTo > pageCount) {
+        // كتاب أقصر ومش عارفين دروسه: على الأقل ما نطلبش صفحات مش موجودة
+        _movePages(s, (p) => min(p, pageCount + 1));
+      }
+      _computePace(s, sessionsPerWeek(s.id));
     }
     await _commit();
+    return moved;
+  }
+
+  /// نفس المكان من نفس الدرس في الكتاب الجديد (نص الدرس بيبقى نص الدرس).
+  static int samePlace(List<(QuizLesson, int, int)> before, List<(QuizLesson, int, int)> after, int page) {
+    for (final (l, a, b) in before) {
+      if (page > b) continue;
+      final i = after.indexWhere((x) => x.$1.id == l.id);
+      if (i < 0) continue;
+      final (_, na, nb) = after[i];
+      if (page <= a) return na;
+      return na + (page - a) * (nb - na + 1) ~/ (b - a + 1);
+    }
+    return after.last.$3 + 1;
+  }
+
+  /// ينقل كل أرقام الصفحات المحفوظة للمادة. [at] بتدي الصفحة الجديدة، وممكن تبقى بعد آخر صفحة بواحدة.
+  void _movePages(Subject s, int Function(int) at) {
+    int last(int from, int to) => max(from, at(to + 1) - 1); // آخر صفحة في المدى
+    int page(int p) => min(at(p), s.pageCount);
+
+    final oldLeft = s.catchRemaining;
+    final from = page(s.fromPage);
+    s.toPage = last(from, s.toPage);
+    s.currentPage = max(from, min(at(s.currentPage), s.toPage + 1));
+    s.fromPage = from;
+
+    if (s.catchTo > 0) {
+      final cf = page(s.catchFrom);
+      s.catchTo = last(cf, s.catchTo);
+      s.catchCurrent = max(cf, min(at(s.catchCurrent), s.catchTo + 1));
+      s.catchFrom = cf;
+      if (oldLeft > 0 && s.catchPps > 0) {
+        final times = (oldLeft / s.catchPps).ceil();
+        s.catchPps = max(1, ((s.catchTo - s.catchCurrent + 1) / times).ceil());
+      }
+    }
+
+    s.skipPages = {}; // صفحات أسئلة الكتاب القديم مالهاش معنى هنا
+    s.hardPages = {for (final p in s.hardPages) page(p)};
+    final notes = <int, String>{};
+    for (final p in s.notes.keys.toList()..sort()) {
+      final n = page(p);
+      notes[n] = notes.containsKey(n) ? '${notes[n]}\n${s.notes[p]}' : s.notes[p]!;
+    }
+    s.notes = notes;
+
+    // المراجعات: لو اتنين بقوا على نفس الصفحات نسيب الأقرب معاد
+    final seen = <String>{};
+    final mine = reviews.where((r) => r.subjectId == s.id).toList()..sort((a, b) => a.due.compareTo(b.due));
+    for (final r in mine) {
+      final f = page(r.fromPage);
+      r.toPage = min(s.pageCount, last(f, r.toPage));
+      r.fromPage = f;
+      if (!seen.add('$f-${r.toPage}')) reviews.remove(r);
+    }
+
+    final bank = QuizBank.cached(s.id);
+    for (final l in bank?.lessons ?? const <QuizLesson>[]) {
+      final was = lessonsDone[l.id];
+      if (was != null && was > 0) lessonsDone[l.id] = at(was);
+    }
+    sessions.removeWhere((x) => x.subjectId == s.id && x.status == 'planned' && x.extra);
   }
 
   Future<void> updatePlan(Subject s, int from, int to, DateTime target) async {
@@ -955,10 +1033,9 @@ class AppStore extends ChangeNotifier {
       lessonsDone[l.id] = s.currentPage;
     } else {
       final was = lessonsDone.remove(l.id) ?? 0;
-      final from = b.bookPage(s, l.from);
-      final to = b.bookPage(s, l.to);
+      final r = b.lessonRange(s, l);
       // لو التعليم هو اللي عدّاه من الدرس، نرجّعه مكان ما كان
-      if (from != null && to != null && was >= from && was <= to && s.currentPage == to + 1) s.currentPage = was;
+      if (r != null && was >= r.$1 && was <= r.$2 && s.currentPage == r.$2 + 1) s.currentPage = was;
     }
     await _commit();
   }

@@ -100,7 +100,11 @@ class _SubjectScreenState extends State<SubjectScreen> {
       } else if (answers) {
         await store.setABook(s, dest, name, count);
       } else {
-        await store.setBook(s, dest, name, count);
+        final moved = await store.setBook(s, dest, name, count);
+        if (moved && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('عرفت الكتاب الجديد، ونقلت خطتك لنفس الدروس فيه')));
+        }
         fromCtrl.text = '${s.fromPage}';
         toCtrl.text = '${s.toPage}';
       }

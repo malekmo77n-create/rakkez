@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'models.dart';
+import 'quiz.dart';
 
 /// مكان إجابة صفحة: من صفحة لصفحة في ملف الإجابات، وبداية شرح الدرس في كتاب الشرح.
 class AnswerSpot {
@@ -28,7 +29,7 @@ class AnswerMap {
     return AnswerSpot(
       from: same ? r[0] as int : null,
       to: same ? r[1] as int : null,
-      explain: s.pageCount == m['book'] ? (m['e'] as List)[page - 1] as int : null,
+      explain: QuizBank.cached(s.id)?.bookPage(s, (m['e'] as List)[page - 1] as int),
     );
   }
 }
