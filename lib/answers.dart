@@ -10,7 +10,9 @@ class AnswerSpot {
   final int? from;
   final int? to;
   final int? explain;
-  const AnswerSpot({this.from, this.to, this.explain});
+  /// اسم الدرس اللي الشرح هيفتح عليه. null = امتحان على أكتر من درس.
+  final String? lesson;
+  const AnswerSpot({this.from, this.to, this.explain, this.lesson});
 }
 
 /// بيربط كل صفحة في ملفات الأسئلة الجاهزة بصفحة إجابتها.
@@ -25,11 +27,24 @@ class AnswerMap {
     final q = m['q'] as List;
     if (s.qPageCount != q.length || page < 1 || page > q.length) return const AnswerSpot();
     final r = q[page - 1] as List;
+    final bank = QuizBank.cached(s.id);
+    final (explain, lesson) = _explain(s, bank, m, page);
     final same = s.aPageCount == m['pages'];
     return AnswerSpot(
       from: same ? r[0] as int : null,
       to: same ? r[1] as int : null,
-      explain: QuizBank.cached(s.id)?.bookPage(s, (m['e'] as List)[page - 1] as int),
+      explain: explain,
+      lesson: lesson,
     );
+  }
+
+  /// في الملخص: `s` فيها الصفحة نفسها، و1 (الفهرس) لو الامتحان على أكتر من درس.
+  /// في كتاب الشرح الأصلي: `e` فيها أول صفحة في الدرس.
+  static (int?, String?) _explain(Subject s, QuizBank? bank, Map<String, dynamic> m, int page) {
+    if (bank == null) return (null, null);
+    final at = (m['s'] as List)[page - 1] as int;
+    final title = at == 1 ? null : bank.lessons[(at - 2) ~/ QuizBank.summaryLessonPages].title;
+    if (bank.isSummary(s)) return (at, title);
+    return (bank.bookPage(s, (m['e'] as List)[page - 1] as int), title);
   }
 }

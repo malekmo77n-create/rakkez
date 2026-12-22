@@ -50,7 +50,17 @@ void main() {
         expect(n, inInclusiveRange(2, e.value + 1));
         last = n;
       }
-      for (final p in (answers[e.key] as Map)['e'] as List) {
+      // «بص على شرح الدرس»: الملخص والكتاب الأصلي لازم يفتحوا نفس الدرس
+      final m = answers[e.key] as Map;
+      final sp = m['s'] as List;
+      expect(sp.length, (m['q'] as List).length);
+      for (var i = 0; i < sp.length; i++) {
+        if (sp[i] == 1) continue;
+        expect(sp[i], inInclusiveRange(2, e.value));
+        final l = b.lessons[((sp[i] as int) - 2) ~/ 3];
+        expect((m['e'] as List)[i], l.from, reason: 'question page ${i + 1}');
+      }
+      for (final p in m['e'] as List) {
         expect(b.bookPage(now, p as int), inInclusiveRange(2, e.value));
       }
     });

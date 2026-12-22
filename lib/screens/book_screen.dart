@@ -146,7 +146,7 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
               ListTile(
                 leading: const Icon(Icons.menu_book_outlined),
                 title: const Text('1. بص على شرح الدرس'),
-                subtitle: const Text('غالبًا الفكرة اللي ناقصاك هناك'),
+                subtitle: Text(spot.lesson ?? 'الأسئلة دي على أكتر من درس. اختار الدرس من الفهرس'),
                 onTap: () => Navigator.pop(c, 'explain'),
               ),
             ListTile(
