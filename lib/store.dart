@@ -523,6 +523,26 @@ class AppStore extends ChangeNotifier {
     s.qPdfName = name;
     s.qPageCount = count;
     s.qLastPage = 1;
+    s.stuck.clear(); // أرقام الصفحات بتاعة الملف القديم
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setABook(Subject s, String path, String name, int count) async {
+    s.aPdfPath = path;
+    s.aPdfName = name;
+    s.aPageCount = count;
+    notifyListeners();
+    await _save();
+  }
+
+  /// بيحفظ صفحة وقف فيها، أو بيشيلها لما يعرف يحلها.
+  Future<void> setStuck(Subject s, int page, bool on) async {
+    if (on) {
+      s.stuck[page] = dateOnly(DateTime.now()).toIso8601String();
+    } else {
+      s.stuck.remove(page);
+    }
     notifyListeners();
     await _save();
   }

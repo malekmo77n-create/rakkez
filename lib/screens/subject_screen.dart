@@ -71,12 +71,13 @@ class _SubjectScreenState extends State<SubjectScreen> {
   static const _pdfChannel = MethodChannel('rakkez/pdf');
 
   Future<void> _pickQBook() => _pickBook(questions: true);
+  Future<void> _pickABook() => _pickBook(answers: true);
 
-  Future<void> _pickBook({bool questions = false}) async {
+  Future<void> _pickBook({bool questions = false, bool answers = false}) async {
     final dir = await getApplicationDocumentsDirectory();
     final books = Directory('${dir.path}/books');
     if (!books.existsSync()) books.createSync(recursive: true);
-    final dest = '${books.path}/${s.id}${questions ? '_q' : ''}_${DateTime.now().millisecondsSinceEpoch}.pdf';
+    final dest = '${books.path}/${s.id}${questions ? '_q' : answers ? '_a' : ''}_${DateTime.now().millisecondsSinceEpoch}.pdf';
 
     Map<String, dynamic>? res;
     try {
@@ -93,9 +94,11 @@ class _SubjectScreenState extends State<SubjectScreen> {
       final doc = await PdfDocument.openFile(dest);
       final count = doc.pagesCount;
       await doc.close();
-      final old = questions ? s.qPdfPath : s.pdfPath;
+      final old = questions ? s.qPdfPath : answers ? s.aPdfPath : s.pdfPath;
       if (questions) {
         await store.setQBook(s, dest, name, count);
+      } else if (answers) {
+        await store.setABook(s, dest, name, count);
       } else {
         await store.setBook(s, dest, name, count);
         fromCtrl.text = '${s.fromPage}';
@@ -437,6 +440,41 @@ class _SubjectScreenState extends State<SubjectScreen> {
                 ],
               ),
             ),
+            if (s.qPdfPath != null) ...[
+              const SizedBox(height: 12),
+              Box(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 54,
+                      decoration: BoxDecoration(color: s.c.withAlpha(30), borderRadius: BorderRadius.circular(8)),
+                      child: Icon(Icons.key_outlined, color: s.c),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('ملف الإجابات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                          Text(
+                            s.aPdfPath == null
+                                ? 'ارفعه عشان زرار «مش عارف أحله» يوريه الحل'
+                                : 'جاهز · بيفتح على إجابة الصفحة اللي واقف فيها',
+                            style: const TextStyle(fontSize: 13, color: kMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: loading ? null : _pickABook,
+                      child: Text(s.aPdfPath == null ? 'ارفع' : 'تغيير'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (quizSubjects.contains(s.id)) ...[
               const SizedBox(height: 12),
               Box(

@@ -23,6 +23,11 @@ class Subject {
   String? qPdfName;
   int qPageCount;
   int qLastPage;
+  // ملف الإجابات + الصفحات اللي وقف فيها (رقم الصفحة ← اليوم اللي وقف فيه)
+  String? aPdfPath;
+  String? aPdfName;
+  int aPageCount;
+  Map<int, String> stuck;
   // وضع اللحاق: صفحات متأخرة ليها جلسات إضافية
   int catchFrom;
   int catchTo;
@@ -57,6 +62,10 @@ class Subject {
     this.qPdfName,
     this.qPageCount = 0,
     this.qLastPage = 1,
+    this.aPdfPath,
+    this.aPdfName,
+    this.aPageCount = 0,
+    Map<int, String>? stuck,
     this.catchFrom = 0,
     this.catchTo = 0,
     this.catchCurrent = 0,
@@ -65,6 +74,7 @@ class Subject {
     List<Map<String, dynamic>>? classPhotos,
     List<List<String>>? vocab,
   })  : vocab = vocab ?? [],
+        stuck = stuck ?? {},
         formulas = formulas ?? [],
         classPhotos = classPhotos ?? [],
         hardPages = hardPages ?? {},
@@ -137,6 +147,10 @@ class Subject {
         'qPdfName': qPdfName,
         'qPageCount': qPageCount,
         'qLastPage': qLastPage,
+        'aPdfPath': aPdfPath,
+        'aPdfName': aPdfName,
+        'aPageCount': aPageCount,
+        'stuck': stuck.map((k, v) => MapEntry('$k', v)),
         'catchFrom': catchFrom,
         'catchTo': catchTo,
         'catchCurrent': catchCurrent,
@@ -168,6 +182,10 @@ class Subject {
         qPdfName: j['qPdfName'],
         qPageCount: j['qPageCount'] ?? 0,
         qLastPage: j['qLastPage'] ?? 1,
+        aPdfPath: j['aPdfPath'],
+        aPdfName: j['aPdfName'],
+        aPageCount: j['aPageCount'] ?? 0,
+        stuck: (j['stuck'] as Map? ?? {}).map((k, v) => MapEntry(int.parse('$k'), '$v')),
         catchFrom: j['catchFrom'] ?? 0,
         catchTo: j['catchTo'] ?? 0,
         catchCurrent: j['catchCurrent'] ?? 0,

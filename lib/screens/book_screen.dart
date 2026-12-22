@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
 
+import '../answers.dart';
 import '../main.dart';
 import '../models.dart';
+import '../store.dart';
 import '../theme.dart';
 import 'annotate_screen.dart';
 
@@ -123,6 +125,111 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
     if (p != null) _solve(p);
   }
 
+  /// «مش عارف أحله»: الشرح الأول، وبعدين الإجابة، وبعدين يتحفظ يرجعله.
+  Future<void> _help(int p) async {
+    final s = widget.subject;
+    final spot = await AnswerMap.find(s, p);
+    if (!mounted) return;
+    final act = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('ولا يهمك، امشي بالترتيب ده', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            ),
+            if (s.pdfPath != null && spot.explain != null)
+              ListTile(
+                leading: const Icon(Icons.menu_book_outlined),
+                title: const Text('1. بص على شرح الدرس'),
+                subtitle: const Text('غالبًا الفكرة اللي ناقصاك هناك'),
+                onTap: () => Navigator.pop(c, 'explain'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.key_outlined),
+              title: const Text('2. وريني الإجابة'),
+              subtitle: Text(s.aPdfPath == null
+                  ? 'ارفع ملف الإجابات من صفحة المادة الأول'
+                  : spot.from == null
+                      ? 'هيفتح الفهرس، ودوس على رقم صفحتك'
+                      : 'دوّر على نفس رقم السؤال'),
+              enabled: s.aPdfPath != null,
+              onTap: () => Navigator.pop(c, 'answer'),
+            ),
+            ListTile(
+              leading: Icon(s.stuck.containsKey(p) ? Icons.check_circle_outline : Icons.bookmark_add_outlined),
+              title: Text(s.stuck.containsKey(p) ? 'خلاص عرفت أحلها' : '3. احفظها أرجعلها بعد يومين'),
+              subtitle: Text(s.stuck.containsKey(p) ? 'هتتشال من الصفحات اللي وقفت فيها' : 'وتوريها للمدرس لو لسه مش فاهم'),
+              onTap: () => Navigator.pop(c, 'save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || act == null) return;
+    if (act == 'save') {
+      final on = !s.stuck.containsKey(p);
+      await store.setStuck(s, p, on);
+      if (!mounted) return;
+      setState(() {});
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(on ? 'اتحفظت. حلها تاني بعد يومين من غير ما تبص.' : 'برافو عليك!')));
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => act == 'explain'
+          ? BookScreen(subject: s, page: spot.explain!)
+          : AnswersScreen(subject: s, question: p, spot: spot),
+    ));
+  }
+
+  Future<void> _showStuck() async {
+    final s = widget.subject;
+    final today = dateOnly(DateTime.now());
+    final list = s.stuck.keys.toList()..sort();
+    bool due(int p) => today.difference(DateTime.parse(s.stuck[p]!)).inDays >= 2;
+    final p = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (c) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('صفحات وقفت فيها', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text(
+                  list.isEmpty
+                      ? 'مفيش. لو وقفت في سؤال دوس «مش عارف أحله».'
+                      : 'اللي بالأحمر عدّى عليها يومين، جرب تحلها دلوقتي.',
+                  style: const TextStyle(color: kMuted)),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final x in list)
+                    ActionChip(
+                      label: Text('صفحة $x'),
+                      backgroundColor: due(x) ? const Color(0xFFFDECEA) : null,
+                      onPressed: () => Navigator.pop(c, x),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (p != null && mounted) controller.jumpToPage(p);
+  }
+
   @override
   void dispose() {
     store.setQPage(widget.subject, page);
@@ -133,14 +240,42 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _solve(page),
-        icon: Icon(solved.contains(page) ? Icons.visibility : Icons.edit),
-        label: Text(solved.contains(page) ? 'شوف حلك وعدّله' : 'اكتب حلك'),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => _solve(page),
+                  icon: Icon(solved.contains(page) ? Icons.visibility : Icons.edit),
+                  label: Text(solved.contains(page) ? 'شوف حلك' : 'اكتب حلك'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _help(page),
+                  icon: const Icon(Icons.help_outline),
+                  label: const Text('مش عارف أحله'),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
       appBar: AppBar(
         title: Text('أسئلة ${widget.subject.name}'),
         actions: [
+          IconButton(
+            tooltip: 'صفحات وقفت فيها',
+            onPressed: _showStuck,
+            icon: Badge(
+              isLabelVisible: widget.subject.stuck.isNotEmpty,
+              label: Text('${widget.subject.stuck.length}'),
+              child: const Icon(Icons.help_center_outlined),
+            ),
+          ),
           IconButton(
             tooltip: 'الصفحات اللي حليتها',
             onPressed: _showSolved,
@@ -162,6 +297,40 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
           controller: controller,
           onPageChanged: (p) => setState(() => page = p),
         ),
+      ),
+    );
+  }
+}
+
+/// ملف الإجابات مفتوح على إجابة الصفحة اللي واقف فيها.
+class AnswersScreen extends StatelessWidget {
+  final Subject subject;
+  final int question;
+  final AnswerSpot spot;
+  const AnswersScreen({super.key, required this.subject, required this.question, required this.spot});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = spot.from, b = spot.to;
+    return Scaffold(
+      appBar: AppBar(title: Text('إجابات صفحة $question')),
+      body: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            color: const Color(0xFFFFF4D6),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Text(
+              a == null
+                  ? 'دوّر على رقم صفحتك في الفهرس.'
+                  : a == b
+                      ? 'الإجابة في الصفحة دي. دوّر على نفس رقم السؤال.'
+                      : 'الإجابة في الصفحة دي أو اللي بعدها، لحد صفحة $b. دوّر على نفس رقم السؤال.',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Expanded(child: BookView(path: subject.aPdfPath!, page: a ?? 1)),
+        ],
       ),
     );
   }
