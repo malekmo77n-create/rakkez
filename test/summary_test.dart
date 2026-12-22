@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rakkez/answers.dart';
+import 'package:rakkez/book_pdf.dart';
 import 'package:rakkez/models.dart';
 import 'package:rakkez/quiz.dart';
 import 'package:rakkez/store.dart';
@@ -72,5 +75,23 @@ void main() {
     final after = b.bounds(book('sc', 31));
     // واقف في أول الدرس الرابع = خلص 3 دروس = صفحة 11 في الملخص
     expect(AppStore.samePlace(before, after, b.lessons[3].from), 11);
+  });
+
+  test('solved question files open on the same page, old answer files do not', () {
+    for (final e in answers.entries) {
+      final n = ((e.value as Map)['q'] as List).length;
+      final s = Subject(id: e.key, name: e.key, color: 0)..qPageCount = n;
+      s.aPageCount = n;
+      expect(AnswerMap.isSolved(s), isTrue);
+      s.aPageCount = (e.value as Map)['pages'] as int;
+      expect(AnswerMap.isSolved(s), isFalse);
+    }
+  });
+
+  test('the reader stays on the same line when a page gets its real size', () {
+    const before = Rect.fromLTWH(10, 1000, 400, 500);
+    const after = Rect.fromLTWH(10, 850, 340, 425);
+    expect(keepSpot(1000, before, after), 850);
+    expect(keepSpot(1250, before, after), 850 + 212.5);
   });
 }

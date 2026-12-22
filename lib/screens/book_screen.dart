@@ -1,94 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:pdfx/pdfx.dart';
 
 import '../answers.dart';
+import '../book_pdf.dart';
 import '../main.dart';
 import '../models.dart';
-import '../page_bar.dart';
 import '../store.dart';
 import '../theme.dart';
 import 'annotate_screen.dart';
-
-/// عارض الكتاب، بيفتح على صفحة معينة.
-class BookView extends StatefulWidget {
-  final String path;
-  final int page;
-  const BookView({super.key, required this.path, required this.page});
-
-  @override
-  State<BookView> createState() => _BookViewState();
-}
-
-class _BookViewState extends State<BookView> {
-  late final PdfControllerPinch controller = PdfControllerPinch(
-    document: PdfDocument.openFile(widget.path),
-    initialPage: widget.page < 1 ? 1 : widget.page,
-  );
-  late int page = widget.page < 1 ? 1 : widget.page;
-  int count = 0;
-  int? back;
-
-  void _goTo(int p) {
-    if (p == page) return;
-    setState(() {
-      back ??= page;
-      page = p;
-    });
-    controller.jumpToPage(p);
-  }
-
-  void _goBack() {
-    final b = back;
-    if (b == null) return;
-    setState(() {
-      back = null;
-      page = b;
-    });
-    controller.jumpToPage(b);
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: PdfViewPinch(
-              controller: controller,
-              onDocumentLoaded: (d) {
-                if (mounted) setState(() => count = d.pagesCount);
-              },
-              onPageChanged: (p) => setState(() {
-                if (p == back && page != back) back = null;
-                page = p;
-              }),
-            ),
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: PageBar(
-            page: page,
-            count: count,
-            back: back,
-            onJump: _goTo,
-            onBack: _goBack,
-            onStay: () => setState(() => back = null),
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 class BookScreen extends StatelessWidget {
   final Subject subject;
@@ -101,7 +21,7 @@ class BookScreen extends StatelessWidget {
       appBar: AppBar(title: Text(subject.pdfName ?? subject.name)),
       body: subject.pdfPath == null
           ? const Center(child: Text('مفيش كتاب مرفوع'))
-          : BookView(path: subject.pdfPath!, page: page),
+          : BookPdf(path: subject.pdfPath!, initialPage: page),
     );
   }
 }
@@ -116,51 +36,22 @@ class QuestionsBookScreen extends StatefulWidget {
 }
 
 class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
-  late final PdfControllerPinch controller = PdfControllerPinch(
-    document: PdfDocument.openFile(widget.subject.qPdfPath!),
-    initialPage: widget.subject.qLastPage < 1 ? 1 : widget.subject.qLastPage,
-  );
+  final _book = GlobalKey<BookPdfState>();
   int page = 1;
-  int? back; // المكان اللي كان بيحل فيه قبل ما ينط يبص على صفحة بعيدة
+  int place = 1; // المكان اللي بيحل فيه، حتى لو نط يبص على صفحة بعيدة
   Timer? _saveTimer;
   Set<int> solved = {};
 
   /// بيحفظ مكانه الحقيقي: لو نط يبص بس، المكان المحفوظ يفضل اللي نط منه.
   void _savePlace() {
     _saveTimer?.cancel();
-    _saveTimer = Timer(const Duration(seconds: 1), () => store.setQPage(widget.subject, back ?? page));
-  }
-
-  void _goTo(int p) {
-    if (p == page) return;
-    setState(() {
-      back ??= page;
-      page = p;
-    });
-    controller.jumpToPage(p);
-    _savePlace();
-  }
-
-  void _goBack() {
-    final b = back;
-    if (b == null) return;
-    setState(() {
-      back = null;
-      page = b;
-    });
-    controller.jumpToPage(b);
-    _savePlace();
-  }
-
-  void _stay() {
-    setState(() => back = null);
-    _savePlace();
+    _saveTimer = Timer(const Duration(seconds: 1), () => store.setQPage(widget.subject, place));
   }
 
   @override
   void initState() {
     super.initState();
-    page = widget.subject.qLastPage < 1 ? 1 : widget.subject.qLastPage;
+    page = place = widget.subject.qLastPage < 1 ? 1 : widget.subject.qLastPage;
     _loadSolved();
   }
 
@@ -218,7 +109,7 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
         context: context,
         builder: (c) => AlertDialog(
           title: const Text('ملف الإجابات مش مرفوع'),
-          content: Text('افتح صفحة ${s.name}، وارفع ملف «إجابات» في خانة «ملف الإجابات». بعدها الزرار ده هيفتحلك الإجابة على طول.'),
+          content: Text('افتح صفحة ${s.name}، وارفع ملف «أسئلة بالحل» في خانة «ملف الإجابات». بعدها الزرار ده هيفتحلك الإجابة على طول.'),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
         ),
       );
@@ -271,14 +162,13 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
         ),
       ),
     );
-    if (p != null && mounted) _goTo(p);
+    if (p != null && mounted) _book.currentState?.goTo(p);
   }
 
   @override
   void dispose() {
     _saveTimer?.cancel();
-    store.setQPage(widget.subject, back ?? page);
-    controller.dispose();
+    store.setQPage(widget.subject, place);
     super.dispose();
   }
 
@@ -286,40 +176,27 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       bottomNavigationBar: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PageBar(
-              page: page,
-              count: widget.subject.qPageCount,
-              back: back,
-              onJump: _goTo,
-              onBack: _goBack,
-              onStay: _stay,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => _solve(page),
-                      icon: Icon(solved.contains(page) ? Icons.visibility : Icons.edit),
-                      label: Text(solved.contains(page) ? 'شوف حلك' : 'اكتب حلك'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _help(page),
-                      icon: const Icon(Icons.help_outline),
-                      label: const Text('مش عارف أحله'),
-                    ),
-                  ),
-                ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => _solve(page),
+                  icon: Icon(solved.contains(page) ? Icons.visibility : Icons.edit),
+                  label: Text(solved.contains(page) ? 'شوف حلك' : 'اكتب حلك'),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _help(page),
+                  icon: const Icon(Icons.help_outline),
+                  label: const Text('مش عارف أحله'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       appBar: AppBar(
@@ -345,18 +222,17 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
           ),
         ],
       ),
-      body: Directionality(
-        textDirection: TextDirection.ltr,
-        child: PdfViewPinch(
-          controller: controller,
-          onPageChanged: (p) {
-            setState(() {
-              if (p == back && page != back) back = null;
-              page = p;
-            });
-            _savePlace();
-          },
-        ),
+      body: BookPdf(
+        key: _book,
+        path: widget.subject.qPdfPath!,
+        initialPage: place,
+        onPage: (p, at) {
+          setState(() {
+            page = p;
+            place = at;
+          });
+          _savePlace();
+        },
       ),
     );
   }
@@ -376,6 +252,7 @@ class AnswersScreen extends StatefulWidget {
 class _AnswersScreenState extends State<AnswersScreen> {
   String get _hint {
     final a = widget.spot.from, b = widget.spot.to;
+    if (widget.spot.solved) return 'دي نفس صفحتك، والحل في المربعات الخضرا تحت الأسئلة.';
     if (widget.spot.wrongFile) {
       return 'الملف اللي في خانة الإجابات (${widget.subject.aPdfName ?? 'من غير اسم'}) شكله مش ملف الإجابات. غيّره من صفحة المادة.';
     }
@@ -399,7 +276,7 @@ class _AnswersScreenState extends State<AnswersScreen> {
     final spot = widget.spot;
     final saved = s.stuck.containsKey(widget.question);
     return Scaffold(
-      appBar: AppBar(title: Text('إجابات صفحة ${widget.question}')),
+      appBar: AppBar(title: Text('${spot.solved ? 'حل' : 'إجابات'} صفحة ${widget.question}')),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -435,7 +312,11 @@ class _AnswersScreenState extends State<AnswersScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Text(_hint, style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
-          Expanded(child: BookView(path: s.aPdfPath!, page: spot.from ?? 1)),
+          Expanded(
+            child: spot.solved
+                ? SolvedPage(path: s.aPdfPath!, page: widget.question)
+                : BookPdf(path: s.aPdfPath!, initialPage: spot.from ?? 1),
+          ),
         ],
       ),
     );

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
 
+import '../answers.dart';
 import '../main.dart';
 import '../models.dart';
 import '../quiz.dart';
@@ -464,8 +465,10 @@ class _SubjectScreenState extends State<SubjectScreen> {
                           const Text('ملف الإجابات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                           Text(
                             s.aPdfPath == null
-                                ? 'ارفعه عشان زرار «مش عارف أحله» يوريه الحل'
-                                : 'جاهز · بيفتح على إجابة الصفحة اللي واقف فيها',
+                                ? 'ارفع «أسئلة بالحل» عشان زرار «مش عارف أحله» يوريه الحل'
+                                : AnswerMap.isSolved(s)
+                                    ? 'جاهز · نفس صفحات الأسئلة بالحل'
+                                    : 'جاهز · بيفتح على إجابة الصفحة اللي واقف فيها',
                             style: const TextStyle(fontSize: 13, color: kMuted),
                           ),
                         ],

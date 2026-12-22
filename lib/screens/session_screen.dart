@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfx/pdfx.dart';
 
+import '../book_pdf.dart';
 import '../dnd.dart';
 import '../main.dart';
 import '../models.dart';
@@ -183,9 +184,9 @@ class _SessionScreenState extends State<SessionScreen> {
       final sub = subsetPages;
       if (sub != null) {
         final i = sub.indexOf(page);
-        if (i >= 0) pdf?.jumpToPage(i + 1);
+        if (i >= 0) pdfShowPage(pdf!, i + 1);
       } else {
-        pdf?.jumpToPage(page);
+        pdfShowPage(pdf!, page);
       }
     } catch (_) {}
   }
