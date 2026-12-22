@@ -12,7 +12,9 @@ class AnswerSpot {
   final int? explain;
   /// اسم الدرس اللي الشرح هيفتح عليه. null = امتحان على أكتر من درس.
   final String? lesson;
-  const AnswerSpot({this.from, this.to, this.explain, this.lesson});
+  /// الملف اللي في خانة الإجابات مش ملف الإجابات الجاهز (كتاب شرح مثلًا).
+  final bool wrongFile;
+  const AnswerSpot({this.from, this.to, this.explain, this.lesson, this.wrongFile = false});
 }
 
 /// بيربط كل صفحة في ملفات الأسئلة الجاهزة بصفحة إجابتها.
@@ -35,6 +37,7 @@ class AnswerMap {
       to: same ? r[1] as int : null,
       explain: explain,
       lesson: lesson,
+      wrongFile: !same,
     );
   }
 

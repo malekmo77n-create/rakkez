@@ -125,66 +125,25 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
     if (p != null) _solve(p);
   }
 
-  /// «مش عارف أحله»: الشرح الأول، وبعدين الإجابة، وبعدين يتحفظ يرجعله.
+  /// «مش عارف أحله»: بيفتح الإجابة على طول، والشرح والحفظ أزرار جوه صفحة الإجابة.
   Future<void> _help(int p) async {
     final s = widget.subject;
-    final spot = await AnswerMap.find(s, p);
-    if (!mounted) return;
-    final act = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (c) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('ولا يهمك، امشي بالترتيب ده', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            ),
-            if (s.pdfPath != null && spot.explain != null)
-              ListTile(
-                leading: const Icon(Icons.menu_book_outlined),
-                title: const Text('1. بص على شرح الدرس'),
-                subtitle: Text(spot.lesson ?? 'الأسئلة دي على أكتر من درس. اختار الدرس من الفهرس'),
-                onTap: () => Navigator.pop(c, 'explain'),
-              ),
-            ListTile(
-              leading: const Icon(Icons.key_outlined),
-              title: const Text('2. وريني الإجابة'),
-              subtitle: Text(s.aPdfPath == null
-                  ? 'ارفع ملف الإجابات من صفحة المادة الأول'
-                  : spot.from == null
-                      ? 'هيفتح الفهرس، ودوس على رقم صفحتك'
-                      : 'دوّر على نفس رقم السؤال'),
-              enabled: s.aPdfPath != null,
-              onTap: () => Navigator.pop(c, 'answer'),
-            ),
-            ListTile(
-              leading: Icon(s.stuck.containsKey(p) ? Icons.check_circle_outline : Icons.bookmark_add_outlined),
-              title: Text(s.stuck.containsKey(p) ? 'خلاص عرفت أحلها' : '3. احفظها أرجعلها بعد يومين'),
-              subtitle: Text(s.stuck.containsKey(p) ? 'هتتشال من الصفحات اللي وقفت فيها' : 'وتوريها للمدرس لو لسه مش فاهم'),
-              onTap: () => Navigator.pop(c, 'save'),
-            ),
-          ],
+    if (s.aPdfPath == null) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('ملف الإجابات مش مرفوع'),
+          content: Text('افتح صفحة ${s.name}، وارفع ملف «إجابات» في خانة «ملف الإجابات». بعدها الزرار ده هيفتحلك الإجابة على طول.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
         ),
-      ),
-    );
-    if (!mounted || act == null) return;
-    if (act == 'save') {
-      final on = !s.stuck.containsKey(p);
-      await store.setStuck(s, p, on);
-      if (!mounted) return;
-      setState(() {});
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(on ? 'اتحفظت. حلها تاني بعد يومين من غير ما تبص.' : 'برافو عليك!')));
+      );
       return;
     }
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => act == 'explain'
-          ? BookScreen(subject: s, page: spot.explain!)
-          : AnswersScreen(subject: s, question: p, spot: spot),
-    ));
+    final spot = await AnswerMap.find(s, p);
+    if (!mounted) return;
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => AnswersScreen(subject: s, question: p, spot: spot)));
+    if (mounted) setState(() {});
   }
 
   Future<void> _showStuck() async {
@@ -303,33 +262,79 @@ class _QuestionsBookScreenState extends State<QuestionsBookScreen> {
 }
 
 /// ملف الإجابات مفتوح على إجابة الصفحة اللي واقف فيها.
-class AnswersScreen extends StatelessWidget {
+class AnswersScreen extends StatefulWidget {
   final Subject subject;
   final int question;
   final AnswerSpot spot;
   const AnswersScreen({super.key, required this.subject, required this.question, required this.spot});
 
   @override
+  State<AnswersScreen> createState() => _AnswersScreenState();
+}
+
+class _AnswersScreenState extends State<AnswersScreen> {
+  String get _hint {
+    final a = widget.spot.from, b = widget.spot.to;
+    if (widget.spot.wrongFile) {
+      return 'الملف اللي في خانة الإجابات (${widget.subject.aPdfName ?? 'من غير اسم'}) شكله مش ملف الإجابات. غيّره من صفحة المادة.';
+    }
+    if (a == null) return 'دوّر على رقم صفحتك في الفهرس.';
+    if (a == b) return 'الإجابة في الصفحة دي. دوّر على نفس رقم السؤال.';
+    return 'الإجابة في الصفحة دي أو اللي بعدها، لحد صفحة $b. دوّر على نفس رقم السؤال.';
+  }
+
+  Future<void> _toggleStuck() async {
+    final on = !widget.subject.stuck.containsKey(widget.question);
+    await store.setStuck(widget.subject, widget.question, on);
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(on ? 'اتحفظت. حلها تاني بعد يومين من غير ما تبص.' : 'برافو عليك!')));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final a = spot.from, b = spot.to;
+    final s = widget.subject;
+    final spot = widget.spot;
+    final saved = s.stuck.containsKey(widget.question);
     return Scaffold(
-      appBar: AppBar(title: Text('إجابات صفحة $question')),
+      appBar: AppBar(title: Text('إجابات صفحة ${widget.question}')),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(
+            children: [
+              if (s.pdfPath != null && spot.explain != null) ...[
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => BookScreen(subject: s, page: spot.explain!))),
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: const Text('شرح الدرس'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _toggleStuck,
+                  icon: Icon(saved ? Icons.check_circle_outline : Icons.bookmark_add_outlined),
+                  label: Text(saved ? 'عرفت أحلها' : 'أرجعلها بعدين'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
       body: Column(
         children: [
           Container(
             width: double.infinity,
-            color: const Color(0xFFFFF4D6),
+            color: spot.wrongFile ? const Color(0xFFFDECEA) : const Color(0xFFFFF4D6),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Text(
-              a == null
-                  ? 'دوّر على رقم صفحتك في الفهرس.'
-                  : a == b
-                      ? 'الإجابة في الصفحة دي. دوّر على نفس رقم السؤال.'
-                      : 'الإجابة في الصفحة دي أو اللي بعدها، لحد صفحة $b. دوّر على نفس رقم السؤال.',
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
+            child: Text(_hint, style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
-          Expanded(child: BookView(path: subject.aPdfPath!, page: a ?? 1)),
+          Expanded(child: BookView(path: s.aPdfPath!, page: spot.from ?? 1)),
         ],
       ),
     );
