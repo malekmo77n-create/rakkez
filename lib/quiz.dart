@@ -62,6 +62,8 @@ class QuizLesson {
   final int from;
   final int to;
   final List<QuizQ> questions;
+  final List<List<String>> words; // كلمات الدرس الجاهزة (نفس أعمدة جدول الكلمات)
+  final List<QuizQ> wordQuestions; // أسئلة المعاني والمضاد
 
   QuizLesson.fromJson(Map<String, dynamic> j)
       : id = j['id'] as String,
@@ -71,6 +73,12 @@ class QuizLesson {
         to = j['to'] as int,
         questions = [
           for (final q in j['q'] as List) QuizQ.fromJson(j['id'] as String, q as Map<String, dynamic>),
+        ],
+        words = [
+          for (final r in j['v'] as List? ?? []) [for (final c in r as List) '$c'],
+        ],
+        wordQuestions = [
+          for (final q in j['vq'] as List? ?? []) QuizQ.fromJson(j['id'] as String, q as Map<String, dynamic>),
         ];
 }
 
@@ -91,7 +99,8 @@ class QuizBank {
     ]);
   }
 
-  List<QuizQ> get all => [for (final l in lessons) ...l.questions];
+  List<QuizQ> get allWordQuestions => [for (final l in lessons) ...l.wordQuestions];
+  int get wordCount => lessons.fold(0, (n, l) => n + l.words.length);
 
   /// الفرق بين أرقام صفحات الأسئلة والكتاب المرفوع.
   /// null = الكتاب المرفوع مش هو ملف الشرح، فمش هنقول أرقام صفحات غلط.

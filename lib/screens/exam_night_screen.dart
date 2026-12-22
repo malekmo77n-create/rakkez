@@ -125,11 +125,11 @@ class _ExamNightScreenState extends State<ExamNightScreen> {
                 Icons.sticky_note_2,
                 () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => NotebookScreen(subjectId: s.id))),
               ),
-              if (vocabColumns(s).isNotEmpty && s.vocab.isNotEmpty)
+              if (vocabColumns(s).isNotEmpty)
                 _step(
                   5,
                   vocabTitle(s),
-                  '${s.vocab.length} كلمة، اختبر نفسك فيهم',
+                  'كلمات كل درس، اختبر نفسك فيهم',
                   Icons.translate,
                   () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VocabScreen(subject: s))),
                 ),

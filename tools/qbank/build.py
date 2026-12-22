@@ -1,13 +1,15 @@
 import json,random,collections,os,sys
-sys.path.insert(0,'/home/claude/books')
-B='/home/claude/books/'
+H=os.path.dirname(os.path.abspath(__file__))+'/'
+B=H
+sys.path.insert(0,H)
+import vocab
 def pages(f):
     o=[]
     for r in open(B+f).read().strip().split(','):
         a=r.split('-');o+=range(int(a[0]),int(a[-1])+1)
     return o
 S={'so':(['so1','so2'],'skeep.txt'),'sc':(['sc1','sc2'],'sckeep.txt'),'en':(['en'],'ekeep.txt'),'ar':(['ar'],'keep.txt')}
-out='/home/claude/rakkez-app/assets/quiz/';os.makedirs(out,exist_ok=True)
+out=H+'../../assets/quiz/';os.makedirs(out,exist_ok=True)
 err=0;tot=0
 for sid,(fs,kf) in S.items():
     K=pages(kf);idx={p:i+1 for i,p in enumerate(K)};random.seed(7)
@@ -15,7 +17,7 @@ for sid,(fs,kf) in S.items():
     def E(*a):
         global err;err+=1;print(sid,*a)
     for f in fs:
-      for n,l in enumerate(open(f'/home/claude/qbank/{f}.txt',encoding='utf8'),1):
+      for n,l in enumerate(open(H+f'{f}.txt',encoding='utf8'),1):
         l=l.rstrip('\n')
         if not l.strip():continue
         c=[x.strip() for x in l.split('|')]
@@ -47,6 +49,14 @@ for sid,(fs,kf) in S.items():
         if w:q['w']=w
         cur['q'].append(q)
     for x in L:x.pop('_')
+    if sid in ('ar','en'):
+        for n,(T,Q) in vocab.build(sid).items():
+            x=L[n-1]
+            for q in Q:
+                q['p']=idx[q['p']]
+                if not x['from']<=q['p']<=x['to']:E('vocab page',n,q)
+                if len(set(q['o']))!=4:E('vocab options',n,q)
+            x['v']=T;x['vq']=Q
     json.dump(dict(pages=len(K),lessons=L),open(out+sid+'.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     n=sum(len(x['q']) for x in L);tot+=n
     ct=collections.Counter(q['t'] for x in L for q in x['q'])

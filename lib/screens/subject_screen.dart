@@ -695,7 +695,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
                     ListTile(
                       leading: Icon(Icons.translate, color: s.c),
                       title: Text(vocabTitle(s), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(s.vocab.isEmpty ? 'جدول جاهز تكتب فيه الكلمات' : '${s.vocab.length} كلمة'),
+                      subtitle: Text('كلمات كل درس جاهزة${s.vocab.isEmpty ? '، وتقدر تضيف كلماتك' : ' · ${s.vocab.length} كلمة من عندك'}'),
                       trailing: const Icon(Icons.chevron_left),
                       onTap: () async {
                         await Navigator.of(context).push(MaterialPageRoute(builder: (_) => VocabScreen(subject: s)));

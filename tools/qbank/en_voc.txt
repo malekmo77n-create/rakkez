@@ -1,0 +1,267 @@
+L|1
+p|22
+identity|هوية|n
+beliefs|معتقدات / مبادئ|n
+unique|فريد / مميز|a
+self-discovery|اكتشاف الذات|n
+individuality|تميُّز / تفرُّد|n
+background|خلفية اجتماعية / نشأة|n
+confidence|الثقة|n
+self-respect|احترام الذات|n
+overcome|يتغلب على|v
+stressed|متوتر / مضغوط|a
+traditions|عادات وتقاليد|n
+influence|يؤثر / تأثير|v
+volunteering|التطوع|n
+heart surgeon|جراح قلب|n
+p|23
+inspiring|ملهم|a
+curiosity|الفضول / حب الاستطلاع|n
+L|2
+p|39
+adjust|يضبط / يعدِّل|v
+curious|فضولي / محب للاستطلاع|a
+ashamed|يشعر بالخجل|a
+panic|يفزع / يضطرب|v
+portrait|صورة فنية للوجه|n
+outgoing|اجتماعي|a
+blazer|سُترة|n
+blend|يخلط / يمزج|v
+hand-drawn|مرسوم يدويًّا|a
+assignment|واجب / مهمة|n
+sketches|رسومات تخطيطية|n
+thumbs-up|رفع الإبهام للموافقة|n
+L|3
+p|46
+honesty|الأمانة|n
+trusted|موثوق فيه|a
+responsibility|مسئولية|n
+supportive|داعم / مساند|a
+body language|لغة الجسد|n
+eye contact|التواصل بالنظر|n
+accepted|مقبول / معتمد|a
+caring|مهتم / لطيف|a
+fairness|عدل / مساواة|n
+journalist|صحفي|n
+absent|غائب|a
+indifferent|غير مهتم / لا مبالٍ|a
+L|4
+p|69
+misunderstanding|سوء فهم|n
+bond|صلة / رابطة|n
+sibling|أخ أو أخت|n
+respectful|محترِم للآخرين|a
+conflict|صراع / نزاع|n
+resolve|يحل|v
+texting|إرسال الرسائل|n
+upset|منزعج / حزين|a
+thoughtful|مراعٍ لشعور الآخرين|a
+strengthen|يقوي / يدعم|v
+facial expressions|تعبيرات الوجه|n
+issue|موضوع / قضية|n
+avoid|يتجنب|v
+ignore|يتجاهل|v
+exhibition|معرض|n
+serious|جاد / خطير|a
+L|5
+p|84
+silence|صمت|n
+awkward|غير مريح / غريب|a
+reconnect|يعيد التواصل|v
+due to|بسبب|x
+distraction|تشتيت / تشويش|n
+frustrated|محبط / منزعج|a
+meaningful|معبِّر / ذو مغزى|a
+gesture|إشارة / إيماءة|n
+disappear|يختفي|v
+distant|بعيد|a
+nod|يومئ برأسه للموافقة|v
+discipline|انضباط / نظام|n
+argument|جدال|n
+laughter|ضحك|n
+L|6
+p|91
+honest|أمين|a
+argue|يناقش / يجادل|v
+absolutely|بالتأكيد|d
+deal|صفقة / اتفاق|n
+tough|قاسٍ / صعب|a
+totally|كليًّا / بالكامل|d
+proper|ملائم / مناسب|a
+determination|عزيمة / إصرار|n
+courage|شجاعة|n
+doubt|شك|n
+rebuild|يعيد بناء|v
+L|7
+p|113
+Artificial Intelligence|الذكاء الاصطناعي|n
+limit|حد / قيد|n
+replacement|استبدال|n
+algorithm|خوارزمية|n
+poem|قصيدة|n
+basic|بسيط / بدائي|a
+advanced|متطور / متقدم|a
+behavior|سلوك|n
+innovation|ابتكار / إبداع|n
+compose|يؤلِّف|v
+virtual|افتراضي|a
+surgery|عملية جراحية|n
+vacuum cleaner|مكنسة كهربائية|n
+global|دولي / عالمي|a
+personalize|يخصص|v
+transform|يغير / يحول|v
+pattern|نمط / نموذج|n
+diagnose|يشخِّص المرض|v
+p|114
+efficient|فعَّال / ذو كفاءة|a
+enhance|يدعم / يعزز|v
+L|8
+p|128
+surprising|مفاجئ / غريب|a
+confused|متحير / مرتبك|a
+feedback|تعليق / تغذية راجعة|n
+shiny|لامع / مضيء|a
+customize|يخصص / يعدِّل|v
+instantly|على الفور / حالًا|d
+extra|إضافي|a
+congratulate|يهنئ|v
+instead|بدلًا من ذلك|d
+L|9
+p|135
+creativity|إبداع|n
+instant|فوري|a
+recognize|يتعرف على / يميز|v
+chance|فرصة|n
+drone|طائرة بدون طيار|n
+assist|يساعد|v
+definitely|بالتأكيد|d
+risk|مخاطرة|n
+fluency|الطلاقة|n
+accuracy|الدقة|n
+involve|يتضمن / يشمل|v
+deliveries|عمليات التوصيل|n
+safely|بأمان|d
+L|10
+p|161
+scroll|يتصفح|v
+entertainment|ترفيه / تسلية|n
+physical|بدني / جسدي|a
+side effects|آثار جانبية|n
+expert|خبير / متخصص|n
+balance|يوازن / توازن|v
+mentally|عقليًّا / ذهنيًّا|d
+cutting-edge|متطور / رائد|a
+distractions|عوامل التشتت|n
+teenagers|مراهقون|n
+recommend|يوصي بـ|v
+wisely|بحكمة|d
+habit|عادة|n
+monorail|قطار أحادي السكة|n
+L|11
+p|177
+shocked|مندهش / مصدوم|a
+notifications|إشعارات / تنبيهات|n
+in control|مسيطر / متحكم|a
+realize|يدرك / يفهم|v
+bedtime|وقت النوم|n
+journal|يوميات / مفكرة|n
+report|تقرير / بيان|n
+believe|يصدق / يؤمن|v
+L|12
+p|182
+outdoor|في الهواء الطلق|a
+waste|يهدر / يضيع|v
+distract|يشتت / يصرف الانتباه|v
+distracted|مشتت / مشوش|a
+explore|يستكشف|v
+timer|مؤقِّت|n
+annoying|مزعج|a
+recently|مؤخرًا / حديثًا|d
+culture|ثقافة|n
+specific|محدد / دقيق|a
+achieve|يحقق|v
+prepare|يُعِد / يجهز|v
+L|13
+p|202
+schedule|جدول مواعيد|n
+stylish|عصري / أنيق|a
+prototype|نموذج أولي|n
+practical|عملي / تطبيقي|a
+point of view|وجهة نظر|n
+design sprint|ورشة تصميم مكثفة|n
+brainstorm|يولد أفكارًا بالعصف الذهني|v
+comfort|راحة / رفاهية|n
+ideation|توليد الأفكار|n
+function|وظيفة / غرض|n
+interact|يتفاعل|v
+layout|تصميم / تنسيق|n
+fancy|فاخر / راقٍ|a
+express|سريع|a
+define|يحدد / يعرِّف|v
+L|14
+p|216
+buddy|صديق / رفيق|n
+newcomers|الوافدون الجدد|n
+confused|مرتبك|a
+closely|عن قرب / بعناية|d
+nervous|متوتر|a
+corner|ركن|n
+notice|يلاحظ|v
+challenge|تحدٍّ|n
+welcome|يرحب بـ|v
+L|15
+p|221
+perfect|مثالي / تام|a
+process|عملية (سلسلة خطوات)|n
+make sense|له معنى / منطقي|v
+reminder|رسالة تذكير / تنبيه|n
+come up with|يبتكر فكرة|v
+improve|يحسن / يطور|v
+chart|مخطط|n
+feedback|تغذية راجعة|n
+space|مساحة|n
+L|16
+p|242
+moral|أخلاقي / مغزى|a
+empathy|تعاطف|n
+critically|بشكل نقدي|d
+spark|يحفز / يلهم|v
+aware|واعٍ / مدرك|a
+various|متنوع / مختلف|a
+unfair|غير عادل / ظالم|a
+stuck|عالق / ملتصق|a
+debate|مناظرة / جدال|n
+recommendation|توصية / اقتراح|n
+narrative story|قصة سردية|n
+valuable|ذو قيمة|a
+wise|حكيم|a
+imagination|خيال|n
+expect|يتوقع|v
+breath|نَفَس|n
+L|17
+p|258
+elements|عناصر|n
+retell|يعيد سرد|v
+crow|غراب|n
+beak|منقار|n
+imaginary|خيالي / غير حقيقي|a
+fiction|قصص خيالية|n
+non-fiction|قصص واقعية|n
+folk stories|قصص شعبية|n
+fables|حكايات رمزية|n
+setting|زمان ومكان القصة|n
+run away|يهرب|v
+L|18
+p|263
+fictional|خيالي|a
+greedy|طماع / جشع|a
+bone|عظمة|n
+bark|ينبح|v
+shadow|ظل / خيال|n
+stream|جدول مياه صغير|n
+wag|يهز ذيله|v
+tasty|لذيذ الطعم|a
+wooden|خشبي|a
+proudly|بفخر|d
+sparkling|متلألئ / لامع|a
+frighten|يخيف|v

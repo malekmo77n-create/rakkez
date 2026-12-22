@@ -119,6 +119,13 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
                 onPressed: () => Navigator.pop(c, 'imp'),
                 child: Text('المهم بس (${important.length} أسئلة)'),
               ),
+              if (l.wordQuestions.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(c, 'words'),
+                  child: Text(s.id == 'ar' ? 'كلمات الدرس: معاني ومضاد وجمع' : 'كلمات الدرس (Vocabulary)'),
+                ),
+              ],
               if (page != null) ...[
                 const SizedBox(height: 4),
                 TextButton(onPressed: () => Navigator.pop(c, 'book'), child: Text('افتح شرح الدرس (صفحة $page)')),
@@ -136,6 +143,8 @@ class _QuizLessonsScreenState extends State<QuizLessonsScreen> {
         _start(b, l.id, l.title, l.questions, 10);
       case 'imp':
         _start(b, l.id, l.title, important, important.length);
+      case 'words':
+        _start(b, '${l.id}:v', 'كلمات: ${l.title}', l.wordQuestions, 10);
       case 'book':
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => BookScreen(subject: s, page: page!)));
     }

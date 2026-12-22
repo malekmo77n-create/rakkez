@@ -4,6 +4,7 @@ import '../card_photo.dart';
 import '../drawing.dart';
 import '../main.dart';
 import '../models.dart';
+import '../quiz.dart';
 import '../theme.dart';
 import 'book_screen.dart';
 import 'cards_screen.dart';
@@ -27,6 +28,17 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final ctrl = TextEditingController();
   String q = '';
+  final banks = <QuizBank>[]; // عشان البحث يلاقي كلمات الكتاب كمان
+
+  @override
+  void initState() {
+    super.initState();
+    for (final id in const ['ar', 'en']) {
+      QuizBank.load(id).then((b) {
+        if (mounted) setState(() => banks.add(b));
+      }).catchError((_) {});
+    }
+  }
 
   @override
   void dispose() {
@@ -44,6 +56,11 @@ class _SearchScreenState extends State<SearchScreen> {
         for (final s in store.subjects)
           for (final r in s.vocab)
             if (r.any(_has)) (s, r),
+      if (q.isNotEmpty)
+        for (final b in banks)
+          for (final l in b.lessons)
+            for (final r in l.words)
+              if (r.any(_has)) (store.subject(b.subjectId), r),
     ];
     final notes = <(Subject, int, String)>[
       if (q.isNotEmpty)
