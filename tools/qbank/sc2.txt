@@ -1,0 +1,126 @@
+L|Unit 2: Electricity and Magnetism|Lesson 2: Electric Circuits|163|188
+m*|165|The current through a fixed resistor is directly proportional to the potential difference at constant ...|temperature|time|power|charge|This is Ohm's law.
+m*|166|A current of 5 A passes when the potential difference is 220 V. The resistance is ...|44 Ω|1100 Ω|225 Ω|22 Ω|R = V ÷ I = 220 ÷ 5
+m*|174|Three identical resistors of 6 Ω each are connected in series. The equivalent resistance is ...|18 Ω|2 Ω|6 Ω|9 Ω|R = 6 × 3
+m*|174|Three identical resistors of 6 Ω each are connected in parallel. The equivalent resistance is ...|2 Ω|18 Ω|6 Ω|3 Ω|R = 6 ÷ 3
+m*|179|Household appliances are connected in ...|parallel|series|an open circuit|series with one switch|Each appliance then works independently.
+m|181|On the energy efficiency label, the highest efficiency is shown in ...|green|red|orange|yellow|
+m|182|The unit of electric power is the ...|watt|joule|coulomb|ohm|
+m|182|One kilowatt.hour equals ...|3.6 × 10⁶ J|3.6 × 10³ J|1000 J|60 J|1000 W × 3600 s
+m|167|A current of 10 A passes through a resistance of 22 Ω. The potential difference is ...|220 V|2.2 V|32 V|12 V|V = I × R
+m|183|An appliance consumes 12000 J in one minute. Its power is ...|200 W|12000 W|720 W|20 W|P = E ÷ t = 12000 ÷ 60
+m|176|Two identical resistors are in parallel with a 12 V battery. The potential difference across each is ...|12 V|6 V|24 V|3 V|In parallel each gets the full voltage.
+t*|174|The equivalent resistance of resistors in parallel is less than the value of one resistor.|1|
+t|175|The same current passes through all resistors connected in series.|1|
+t|179|If one lamp burns out in a series circuit, the others stay lit.|0|The current stops in the whole circuit.
+t|168|At constant potential difference, doubling the resistance doubles the current.|0|The current decreases to half.
+t|187|LED bulbs consume less electrical energy than CFL bulbs for the same time.|1|
+e*|179|Give reason: Home appliances are connected in parallel.|So that each appliance works independently: if one is switched off or damaged, the others still operate.|each works independently;others keep working if one stops
+e*|165|What is meant by: the resistance of a conductor is 25 Ω?|The ratio of the potential difference between its terminals to the current passing through it is 25 V/A.|ratio of potential difference to current;equals 25
+e*|181|Mention two benefits of the energy efficiency label.|It helps consumers choose products with the highest efficiency and lowest consumption, and protects them from low-efficiency products.|choose high efficiency and low consumption;protect from low efficiency products
+e|188|Give reason: Do not connect several high-power appliances to one socket.|To avoid an increase in current intensity, which may cause fires.|current intensity increases;may cause fires
+L|Unit 2: Electricity and Magnetism|Lesson 3: Electric and Magnetic Forces|213|227
+m*|215|The scientist who discovered the magnetic effect of electric current is ...|Oersted|Ohm|Edison|Mendel|
+m*|216|The core of an electromagnet is made of ...|soft iron|copper|aluminum|steel|It is easily magnetized and demagnetized.
+m*|224|The electric generator converts ... energy into electric energy.|mechanical|light|chemical|thermal|
+m*|221|The electric motor converts electric energy into ... energy.|kinetic|chemical|light|nuclear|
+m*|216|The electromagnet converts electric energy into ... energy.|magnetic|kinetic|chemical|light|
+m|222|The operation of an electric motor depends on the concept of ...|torque|buoyancy|resistivity|combustion|
+m|217|Which of these increases the strength of an electromagnet?|More coil turns|Fewer coil turns|Less current|A copper core|
+m|222|The two brushes in an electric motor are made of ...|graphite|copper|iron|tungsten|
+m|225|The type of current used in homes is ...|alternating current|direct current|constant current|static charge|
+m|225|The light of a bicycle dynamo becomes brighter when the wheel ...|rotates faster|rotates slower|stops|gets heavier|
+m|215|Which device depends on the magnetic effect of electric current?|Electric motor|Gas stove|Candle|Thermometer|
+t*|216|The electromagnet keeps its magnetism after the current is cut off.|0|It is a temporary magnet.
+t|214|A magnetic field is generated around a wire carrying an electric current.|1|
+t|219|The strength of a permanent magnet can be easily controlled.|0|Only the electromagnet's strength can be controlled.
+t|226|Alternating current can be transmitted over distances with low energy losses.|1|
+t|223|Reversing the battery poles reverses the direction of rotation of a motor.|1|
+e*|216|Give reason: The electromagnet is a temporary magnet.|Because it loses its magnetism when the electric current is disconnected from its coil.|loses magnetism when current is cut off
+e*|217|Mention the factors that affect the strength of an electromagnet.|The number of coil turns, the current intensity passing through the coil, and the type of core material.|number of coil turns;current intensity;type of core material
+e*|224|Explain how an electric generator works.|When the coil rotates between the poles of a magnet, it cuts the magnetic field lines, so an electromotive force is produced and current flows.|coil rotates between the magnet poles;cuts magnetic field lines;emf is produced
+e|222|What is the function of the two graphite brushes in a motor?|They act as the input and output for the electric current.|input and output for the current
+L|Unit 3: Variation of Traits in Living Organisms|Lesson 1: Heredity and Variation of Traits|242|269
+m*|246|Each copy of the same gene is called a(n) ...|allele|chromosome|gamete|centromere|
+m*|249|The genotype of a heterozygous brown-eyed person is ...|Bb|BB|bb|bB and bb|
+m*|251|Crossing two hybrid tall pea plants gives tall : short in a ratio of ...|3 : 1|1 : 1|9 : 3|1 : 3|
+m*|253|Mendel's first law is called the law of ...|segregation|independent assortment|superposition|dominance of colour|
+m*|262|In Mendel's second law, the second-generation ratio for two pairs of traits is ...|9 : 3 : 3 : 1|3 : 1|1 : 1|1 : 2 : 1|
+m*|256|A cross that gives 50% dominant and 50% recessive offspring is between ...|Pp and pp|PP and pp|Pp and Pp|PP and PP|
+m|252|Which is a recessive trait in pea plants?|Green seeds|Yellow seeds|Round seeds|Purple flowers|
+m|252|Which is a dominant trait in pea plants?|Green pods|White flowers|Short stem|Wrinkled seeds|
+m|268|An inherited disease that affects hemoglobin production is ...|thalassemia|galactosemia|emphysema|malaria|
+m|268|The body's inability to break down a component of milk sugar is ...|galactosemia|thalassemia|anaemia|asthma|
+m|266|If one parent is affected (rr) and the other is unaffected (RR), the offspring are ...|100% carriers|100% affected|50% affected|25% affected|All of them are Rr.
+t*|247|A recessive trait appears only when two recessive alleles are present.|1|
+t|246|Each gamete carries both alleles of a gene.|0|It carries only one allele.
+t|251|The short-stem trait appears in the first generation of Mendel's cross of two pure plants.|0|All first-generation plants are tall.
+t|266|A carrier shows the symptoms of the inherited disease.|0|A carrier looks healthy but can pass on the allele.
+t|267|All the children of two affected parents (rr × rr) are affected.|1|
+e*|253|Give reason: Mendel's first law is called the law of segregation.|Because the pair of alleles of each trait segregates during the formation of gametes, so each gamete carries only one allele.|the pair of alleles segregates;each gamete carries one allele
+e*|268|Give reason: Marriage between close relatives increases the risk of inherited diseases.|Relatives share some genes from common ancestors, so both are more likely to carry the same disease-causing recessive allele.|relatives share genes;more likely to carry the same recessive allele
+e*|249|What is the difference between phenotype and genotype?|Phenotype is the trait that appears and can be observed. Genotype is the genetic makeup, which shows the alleles carried.|phenotype: observed trait;genotype: alleles carried
+e|265|Give reason: There is wide genetic variation among humans.|Because every human has a unique genetic structure that determines the inherited traits.|unique genetic structure
+L|Unit 3: Variation of Traits in Living Organisms|Lesson 2: Natural Selection and Artificial Selection|293|309
+m*|296|The maximum number of individuals the environment can support continuously is the ...|carrying capacity|lag phase|genetic variation|population rate|
+m*|296|In the ... phase, individuals adapt to the environment and the number grows very slowly.|lag|exponential growth|stationary|slowdown|
+m*|296|The number of individuals increases rapidly in the ... phase.|exponential growth|lag|stationary|slowdown|Food is abundant and reproduction is high.
+m*|305|After the Industrial Revolution, the number of ... Biston moths increased.|dark-coloured|light-coloured|green|white|They were hidden on the dark trunks.
+m*|308|The factor that affects artificial selection is ...|human intervention|climate only|predators|food shortage|
+m|298|Which is a biotic (living) environmental factor?|Predators|Water|Temperature|Living space|
+m|298|Which is an abiotic (non-living) environmental factor?|Temperature|Parasites|Predators|Competitors|
+m|309|Obtaining a large number of plants from a small part of a plant is called ...|tissue culture|crossbreeding|gene bank|natural selection|
+m|307|Leghorn hens were selected because they ...|lay large quantities of eggs|fly long distances|eat very little|have dark feathers|
+m|304|Organisms used as bioindicators of air quality are ...|lichens|moths|giraffes|corn plants|
+t*|304|Natural selection gives organisms new traits.|0|It selects traits that individuals already have.
+t*|308|Artificial selection is faster than natural selection.|1|
+t|295|Population growth continues indefinitely in nature.|0|Environmental resources are limited.
+t|300|Fur colour is an example of a trait that can affect survival.|1|It helps with camouflage.
+t|301|Environmental factors affect population size faster than genetic factors.|1|
+t|305|Giraffes with short necks survived when short trees disappeared.|0|They could not reach the leaves, so they died.
+e*|295|Give reason: Population growth does not continue indefinitely in nature.|Because environmental resources such as food, water and living space are limited.|resources are limited
+e*|305|Give reason: Before the Industrial Revolution, light-coloured moths were safe from predators.|Because they were less visible on the light-coloured tree trunks.|less visible on light trunks
+e*|297|What happens when a population exceeds the carrying capacity?|The death rate increases and the reproduction rate decreases, so the number of individuals decreases.|death rate increases;reproduction rate decreases
+e|309|What is the importance of gene banks?|They preserve living cells and valuable breeds, to support research and treatment and protect biodiversity.|preserve cells and valuable breeds;protect biodiversity
+L|Unit 4: Dating Planet Earth|Lesson 1: The Fossil Record|325|341
+m*|335|Skeletons of primitive whales in Wadi Al-Hitan show that the area was once ...|covered by a sea|a forest|a volcano|covered by ice|
+m*|335|The Petrified Forest in Cairo indicates that the climate was once ...|humid|very cold|dry|polar|
+m*|328|The mammoth is an example of a whole-body fossil preserved in ...|ice|amber|tar|limestone|
+m*|329|Dinosaur footprints are an example of ... fossils.|trace|body|petrified|cast|
+m*|338|The human arm and the bat wing are ... structures.|homologous|analogous|transitional|petrified|Same basic structure, different function.
+m*|339|The bat wing and the butterfly wing are ... structures.|analogous|homologous|transitional|identical|Same function, different structure.
+m|327|Amber is formed by the hardening of ...|resin|tar|clay|calcite|
+m|334|The mass extinction of most dinosaurs occurred about ... years ago.|66 million|150 million|6 thousand|4.6 billion|
+m|341|Archaeopteryx is a link between reptiles and ...|birds|fish|mammals|insects|It is a transitional fossil.
+m|330|The fossil that shows the impression of the external shape of an organism is a ...|mold|cast|petrified fossil|coprolite|
+m|331|In petrified fossils, the organic matter is replaced by minerals such as ...|silica|amber|tar|resin|
+t*|333|Fossils in deeper undisturbed rock layers are older.|1|
+t|333|Most vertebrates appeared on Earth before most invertebrates.|0|Invertebrate fossils are found in the deeper, older layers.
+t|334|The modern Asian elephant is the closest relative of the extinct mammoth.|1|
+t|339|The presence of wings always indicates a common evolutionary origin.|0|Wings may only show adaptation to similar environments.
+t|337|Geographical isolation can lead to new species.|1|
+e*|331|Give reason: It is rare to find fossils of soft-bodied organisms.|Because their soft tissues decompose rapidly after death and they have no hard parts.|soft tissues decompose rapidly;no hard parts
+e*|332|What are the two conditions required for fossil formation?|The presence of a hard structure, and rapid burial after death in a medium that prevents decomposition.|hard structure;rapid burial in a protective medium
+e*|341|Give reason: Archaeopteryx is a transitional fossil.|It has traits of two groups: teeth and a bony tail like reptiles, and wings covered with feathers like birds.|teeth and bony tail like reptiles;feathered wings like birds
+e|334|Mention two causes of mass extinctions.|Meteorite impacts and massive volcanic activity. Severe climatic changes and changes in sea level are also causes.|any one correct cause;a second correct cause
+L|Unit 4: Dating Planet Earth|Lesson 2: Geologic Time|358|368
+m*|360|The largest unit of geologic time is the ...|eon|era|period|epoch|
+m*|364|In an undisturbed sequence, the oldest rock layer is at the ...|bottom|top|middle|surface|This is the law of superposition.
+m*|366|The time needed for half of a radioactive element to decay is its ...|half-life|relative age|epoch|period|
+m*|367|A rock contains 25% of the original radioactive element. The number of half-lives passed is ...|2|1|3|4|100% → 50% → 25%
+m*|364|An example of index fossils is ...|trilobites|coprolites|mammoths|worm burrows|Ammonites are another example.
+m*|367|A rock contains 12.5% of the original element. The number of half-lives passed is ...|3|2|4|1|100 → 50 → 25 → 12.5
+m|361|Earth was formed during the ... Eon.|Hadean|Archean|Proterozoic|Phanerozoic|
+m|361|The era in which we live now is the ... Era.|Cenozoic|Mesozoic|Paleozoic|Hadean|
+m|361|Dinosaurs became extinct at the end of the ... Era.|Mesozoic|Cenozoic|Paleozoic|Archean|
+m|362|Granite is an example of ... rocks.|igneous|sedimentary|metamorphic|fossil|
+m|362|A fracture in rocks with displacement of the rock blocks is a ...|fault|joint|fold|layer|A joint has no displacement.
+t*|364|The relative age tells us the age of rocks in years.|0|It only tells which rock is older or younger.
+t|363|Marine fossils on the Himalayas show that they were once a seafloor.|1|
+t|362|Marble is a metamorphic rock.|1|
+t|361|The first simple life appeared in the Hadean Eon.|0|It appeared in the Archean Eon.
+t|366|The absolute age can be determined using radioactive elements.|1|
+e*|365|What is the importance of index fossils?|They are used to match rock layers in distant areas and to determine their relative ages.|match distant rock layers;determine relative age
+e*|364|What are the characteristics of organisms that form index fossils?|They lived for a short period of time, were widely distributed, and became extinct.|lived for a short time;widely distributed;became extinct
+e*|368|Compare relative age and absolute age.|Relative age shows whether a rock is older or younger without years. Absolute age is the actual age in years, found by radioactivity.|relative: older or younger, no years;absolute: actual age in years
+e|363|Give reason: The Himalayan Mountains were uplifted from an ancient seafloor.|Because of the collision of two tectonic plates.|collision of tectonic plates

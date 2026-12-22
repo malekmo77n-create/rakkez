@@ -61,6 +61,10 @@ class AppStore extends ChangeNotifier {
   bool dndEnabled = false;
   bool cardReminder = true;
   int cardReminderHour = 20;
+  // أسئلة الدروس: آخر نتيجة لكل سؤال [النسبة من 100، رقم اليوم]
+  Map<String, List<int>> quizSeen = {};
+  // درجات الامتحانات: كل درس (أو امتحان سريع) وآخر درجاته {s: الدرجة، n: من كام، d: التاريخ}
+  Map<String, List<Map<String, dynamic>>> quizScores = {};
 
   /// بعد كام يوم المراجعة ترجع، خطوة بخطوة.
   static const reviewDays = [1, 3, 7, 14];
@@ -82,30 +86,38 @@ class AppStore extends ChangeNotifier {
     final raw = prefs.getString(_key);
     if (raw != null) {
       try {
-        final j = jsonDecode(raw) as Map<String, dynamic>;
-        subjects = (j['subjects'] as List).map((e) => Subject.fromJson(e)).toList();
-        freeSlots = Set<String>.from(j['freeSlots'] ?? []);
-        setupDone = j['setupDone'] ?? false;
-        sessions = (j['sessions'] as List? ?? []).map((e) => Session.fromJson(e)).toList();
-        cards = (j['cards'] as List? ?? []).map((e) => Flashcard.fromJson(e)).toList();
-        logs = (j['logs'] as List? ?? []).map((e) => StudyLog.fromJson(e)).toList();
-        points = j['points'] ?? 0;
-        streak = j['streak'] ?? 0;
-        lastStudyDay = j['lastStudyDay'];
-        nextId = j['nextId'] ?? 1;
-        reviews = (j['reviews'] as List? ?? []).map((e) => ReviewItem.fromJson(e)).toList();
-        ttsEnabled = j['ttsEnabled'] ?? true;
-        ttsRate = (j['ttsRate'] as num?)?.toDouble() ?? 0.45;
-        notifSound = j['notifSound'] ?? true;
-        dndEnabled = j['dndEnabled'] ?? false;
-        cardReminder = j['cardReminder'] ?? true;
-        cardReminderHour = j['cardReminderHour'] ?? 20;
+        _apply(jsonDecode(raw) as Map<String, dynamic>);
       } catch (_) {
         // لو البيانات بايظة نبدأ من الأول
       }
     }
     _markMissed();
     _refreshPages();
+  }
+
+  /// يقرا كل البيانات من JSON. بيرمي خطأ لو البيانات بايظة.
+  void _apply(Map<String, dynamic> j) {
+    subjects = (j['subjects'] as List).map((e) => Subject.fromJson(e)).toList();
+    freeSlots = Set<String>.from(j['freeSlots'] ?? []);
+    setupDone = j['setupDone'] ?? false;
+    sessions = (j['sessions'] as List? ?? []).map((e) => Session.fromJson(e)).toList();
+    cards = (j['cards'] as List? ?? []).map((e) => Flashcard.fromJson(e)).toList();
+    logs = (j['logs'] as List? ?? []).map((e) => StudyLog.fromJson(e)).toList();
+    points = j['points'] ?? 0;
+    streak = j['streak'] ?? 0;
+    lastStudyDay = j['lastStudyDay'];
+    nextId = j['nextId'] ?? 1;
+    reviews = (j['reviews'] as List? ?? []).map((e) => ReviewItem.fromJson(e)).toList();
+    ttsEnabled = j['ttsEnabled'] ?? true;
+    ttsRate = (j['ttsRate'] as num?)?.toDouble() ?? 0.45;
+    notifSound = j['notifSound'] ?? true;
+    dndEnabled = j['dndEnabled'] ?? false;
+    cardReminder = j['cardReminder'] ?? true;
+    cardReminderHour = j['cardReminderHour'] ?? 20;
+    quizSeen = (j['quizSeen'] as Map? ?? {})
+        .map((k, v) => MapEntry('$k', (v as List).map((e) => (e as num).toInt()).toList()));
+    quizScores = (j['quizScores'] as Map? ?? {})
+        .map((k, v) => MapEntry('$k', (v as List).map((e) => Map<String, dynamic>.from(e as Map)).toList()));
   }
 
   Future<void> _save() async {
@@ -130,8 +142,33 @@ class AppStore extends ChangeNotifier {
         'dndEnabled': dndEnabled,
         'cardReminder': cardReminder,
         'cardReminderHour': cardReminderHour,
+        'quizSeen': quizSeen,
+        'quizScores': quizScores,
       }),
     );
+  }
+
+  // ---------- النسخة الاحتياطية ----------
+
+  /// كل بيانات التطبيق كنص واحد.
+  Future<String> exportState() async {
+    await _save();
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_key) ?? '{}';
+  }
+
+  /// يتأكد إن بيانات النسخة سليمة قبل ما نلمس أي حاجة.
+  static void checkState(String raw) {
+    AppStore()._apply(jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  /// يحط بيانات النسخة مكان الحالية.
+  Future<void> importState(String raw) async {
+    checkState(raw);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, raw);
+    await load();
+    await _commit();
   }
 
   /// بعد أي تغيير: نحسب الصفحات من جديد، نحفظ، نحدث الشاشة والإشعارات.
@@ -757,6 +794,50 @@ class AppStore extends ChangeNotifier {
     }
     c.due = dateOnly(DateTime.now()).add(Duration(days: c.interval, hours: 6));
     points += 1;
+    notifyListeners();
+    await _save();
+  }
+
+  // ---------- امتحانات الدروس ----------
+
+  Map<String, dynamic>? lastQuiz(String id) {
+    final l = quizScores[id];
+    return l == null || l.isEmpty ? null : l.last;
+  }
+
+  /// يسجل إجابة سؤال، ولو مش كاملة يضيفه لبطاقات المراجعة بتاعة بكرة.
+  /// بيرجع البطاقة لو اتضافت (أو كانت موجودة ورجّعناها).
+  Future<Flashcard?> answerQuiz(String subjectId, String key, double score, String front, String back) async {
+    quizSeen[key] = [(score * 100).round(), DateTime.now().millisecondsSinceEpoch ~/ 86400000];
+    Flashcard? card;
+    if (score < 0.999) {
+      final tomorrow = dateOnly(DateTime.now()).add(const Duration(days: 1, hours: 6));
+      for (final c in cards) {
+        if (c.subjectId == subjectId && c.front == front) card = c;
+      }
+      if (card == null) {
+        card = Flashcard(
+          id: '${DateTime.now().microsecondsSinceEpoch}',
+          subjectId: subjectId,
+          front: front,
+          back: back,
+          due: tomorrow,
+        );
+        cards.add(card);
+      } else if (card.due.isAfter(tomorrow)) {
+        card.due = tomorrow;
+      }
+    }
+    notifyListeners();
+    await _save();
+    return card;
+  }
+
+  Future<void> finishQuiz(String id, double score, int total) async {
+    final l = quizScores.putIfAbsent(id, () => []);
+    l.add({'s': score, 'n': total, 'd': DateTime.now().toIso8601String()});
+    if (l.length > 10) l.removeAt(0);
+    points += score.round();
     notifyListeners();
     await _save();
   }

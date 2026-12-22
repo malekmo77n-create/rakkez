@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../backup_actions.dart';
 import '../dnd.dart';
 import '../main.dart';
 import '../notifications.dart';
@@ -154,6 +155,27 @@ class SettingsScreen extends StatelessWidget {
                   secondary: const Icon(Icons.notifications_active),
                   title: const Text('صوت الإشعارات', style: TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: const Text('لو قفلته، إشعار وقت المذاكرة هيوصل من غير صوت ولا اهتزاز.'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Box(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.save_alt, color: kPrimary),
+                      title: const Text('احفظ نسخة احتياطية', style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('ملف واحد فيه كل حاجة: الجدول والبطاقات والدرجات والحلول والصور والكتب.'),
+                      onTap: () => saveBackup(context),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.settings_backup_restore, color: kPrimary),
+                      title: const Text('رجّع نسخة احتياطية', style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('لو غيّرت الموبايل أو مسحت التطبيق، اختار الملف وكل حاجة ترجع.'),
+                      onTap: () => restoreBackup(context),
+                    ),
+                  ],
                 ),
               ),
             ],

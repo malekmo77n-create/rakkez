@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../backup_actions.dart';
 import '../main.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -82,6 +83,14 @@ class _FreeTimeScreenState extends State<FreeTimeScreen> {
                 ],
               ),
             ),
+            if (!store.setupDone) ...[
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: () => restoreBackup(context),
+                icon: const Icon(Icons.settings_backup_restore),
+                label: const Text('معايا نسخة احتياطية، رجّعها'),
+              ),
+            ],
           ],
         ),
       ),

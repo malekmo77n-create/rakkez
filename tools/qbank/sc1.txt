@@ -1,0 +1,84 @@
+L|Unit 1: Chemical Reactions and Their Environmental Impacts|Lesson 1: Types of Chemical Reactions|9|31
+m*|10|Two or more substances combine to form one new compound in ... reactions.|direct combination|decomposition|single replacement|double replacement|
+m*|13|Heating calcium carbonate gives calcium oxide and ... gas.|carbon dioxide|oxygen|hydrogen|carbon monoxide|CaCO₃ → CaO + CO₂
+m*|15|Which metal does not react with dilute hydrochloric acid?|Copper|Zinc|Iron|Magnesium|Copper follows hydrogen in the reactivity series.
+m*|18|Sodium reacts with water forming sodium hydroxide and ... gas.|hydrogen|oxygen|carbon dioxide|chlorine|
+m*|29|During a chemical reaction, the oxidizing agent ...|gains electrons|loses electrons|loses protons|gains protons|The reducing agent loses electrons.
+m*|25|Silver nitrate solution + sodium chloride solution gives a ... precipitate.|white|red|blue|black|It is silver chloride and turns violet in light.
+m|12|Heating red mercury oxide produces mercury and ...|oxygen|hydrogen|carbon dioxide|water vapour|
+m|23|The reaction of an acid with an alkali is called ...|neutralization|combustion|decomposition|precipitation|It forms a salt and water.
+m|23|The colour of the universal indicator in a neutral solution is ...|green|red|violet|orange|
+m|19|Zinc rod in blue copper sulphate solution: the red layer formed on it is ...|copper|zinc sulphate|iron|zinc oxide|Zinc is more reactive, so it replaces copper.
+m|26|Hard water is treated by adding ...|sodium carbonate|sodium chloride|silver nitrate|hydrochloric acid|It precipitates calcium and magnesium salts.
+t*|16|Metals that follow hydrogen in the reactivity series replace it in dilute acids.|0|Only metals that precede hydrogen can replace it.
+t|18|Sodium fires can be extinguished with water.|0|Use dry sand. Sodium reacts violently with water.
+t|11|Magnesium is more reactive than iron.|1|
+t|17|Magnesium reacts with cold water faster than sodium does.|0|Magnesium needs hot water; sodium reacts instantly with cold water.
+e*|20|Give reason: Silver nitrate solution must not be stored in aluminum containers.|Aluminum precedes silver in the chemical reactivity series, so it replaces silver in the solution and the container corrodes.|aluminum precedes silver (more reactive);it replaces silver and the container corrodes
+e*|30|Give reason: Oxidation and reduction are two concurrent processes.|Because the number of electrons lost in oxidation equals the number of electrons gained in reduction.|electrons lost = electrons gained
+e*|16|Give reason: Copper does not replace hydrogen in dilute acids.|Because copper follows hydrogen in the chemical reactivity series, so it is less reactive.|copper follows hydrogen;it is less reactive
+e|24|What happens when CO₂ gas passes through clear limewater for a short time?|The clear limewater turns turbid.|limewater turns turbid
+e*|24|What happens when dilute hydrochloric acid is added to sodium carbonate?|Sodium chloride, water and carbon dioxide gas are formed. The gas turns clear limewater turbid.|sodium chloride and water form;CO₂ evolves and turns limewater turbid
+L|Unit 1: Chemical Reactions and Their Environmental Impacts|Lesson 2: Combustion Reactions and Environmental Pollution|52|68
+m*|54|The lowest temperature at which a material starts to catch fire is its ...|ignition point|boiling point|melting point|neutralization point|
+m*|58|During complete combustion, the Bunsen flame is ...|blue|yellow|red|green|There is plenty of oxygen.
+m*|58|Soot is a powder of unburned ...|carbon|sulphur|hydrogen|nitrogen|It comes from incomplete combustion.
+m*|59|Water vapour turns anhydrous cobalt chloride paper from pale blue into ...|pink|green|yellow|black|
+m*|64|A toxic, colourless and odourless gas is ...|carbon monoxide|nitrogen dioxide|sulphur dioxide|carbon dioxide|
+m*|65|Burning rice straw causes the phenomenon called the ...|black cloud|acid rain|fire triangle|catalytic converter|
+m|53|The fire triangle consists of fuel, oxygen and ...|heat energy|water|carbon dioxide|soot|
+m|56|Magnesium oxide solution turns litmus into ...|blue|red|pink|green|It is a basic oxide that forms an alkaline solution.
+m|56|Most nonmetals burn in oxygen forming ... oxides.|acidic|basic|neutral|metallic|
+m|64|A reddish-brown gas with a choking odour is ...|nitrogen dioxide|carbon monoxide|sulphur dioxide|carbon dioxide|
+m|60|Complete combustion of 1 molecule of methane needs ... molecules of oxygen.|2|1|3|4|CH₄ + 2O₂ → CO₂ + 2H₂O
+m|67|The catalytic converter changes nitrogen oxides into ...|nitrogen|ammonia|nitric acid|carbon dioxide|
+t*|60|Complete combustion releases more heat than incomplete combustion of the same mass of fuel.|1|
+t|54|The higher the ignition point, the faster the substance burns.|0|A lower ignition point means higher flammability.
+t|68|Acid gas scrubbers depend on neutralization reactions.|1|
+t|67|A catalyst is consumed while it speeds up the reaction.|0|It increases the rate without being changed.
+e*|53|Give reason: Wet paper does not ignite quickly.|Because water absorbs heat, which delays the paper from reaching its ignition point.|water absorbs heat;delays reaching the ignition point
+e*|67|Give reason: Natural gas is preferred over coal as a source of energy.|Its combustion pollutes less: it emits less carbon dioxide and very low amounts of sulphur oxides and carbon particles.|less polluting;less CO₂, sulphur oxides and carbon particles
+e*|65|Give reason: Rice straw often undergoes incomplete combustion.|Because its piles accumulate, which prevents enough oxygen from passing through them.|accumulation of piles;not enough oxygen passes
+e|62|Explain: A yellow flame in a gas stove is harmful.|It indicates incomplete combustion, which produces toxic carbon monoxide and soot and gives less heat.|incomplete combustion;toxic CO and soot;less heat
+L|Unit 1: Chemical Reactions and Their Environmental Impacts|Lesson 3: Smoking and Its Hazards|85|97
+m*|88|The dark, viscous liquid produced from burning tobacco is ...|tar|nicotine|ammonia|polonium|
+m*|88|A radioactive element found in tobacco leaves is ...|polonium-210|uranium-238|carbon-14|cadmium|
+m*|92|The disease caused by rupture of the walls of the alveoli is ...|emphysema|thalassemia|asthma|galactosemia|
+m*|93|... binds to blood hemoglobin much faster than oxygen does.|Carbon monoxide|Carbon dioxide|Nitrogen|Ammonia|
+m*|94|The substance that makes smoking an addiction is ...|nicotine|tar|carbon monoxide|arsenic|
+m*|96|A non-smoker who inhales the smoke of a smoker is a ... smoker.|passive|active|traditional|electronic|
+m|88|Which of the following is a toxic heavy element in tobacco?|Cadmium|Calcium|Potassium|Magnesium|Arsenic is another toxic one.
+m|88|Which gas from cigarettes irritates the respiratory system?|Ammonia|Oxygen|Hydrogen|Nitrogen|
+m|90|Deaths caused by smoking worldwide every year are estimated at more than ... people.|8 million|80 thousand|1 million|100 million|
+m|91|The exchange of oxygen and carbon dioxide takes place in the ...|alveoli|trachea|heart|coronary arteries|
+m|95|Vaping depends on heating a liquid that contains ...|nicotine|tar|polonium|soot|
+t*|96|Vaping is less harmful than traditional smoking.|0|Both cause severe damage to the lungs and heart.
+t|91|The lungs of a smoker keep their normal pink colour.|0|They become dark because of tar deposits.
+t|94|Smoking weakens the immune system.|1|
+t|93|Nicotine lowers the heart rate and blood pressure.|0|It increases the heart rate and raises blood pressure.
+t|95|Cigarette butts can pollute soil and water.|1|
+e*|96|Give reason: Passive smokers may suffer from the same diseases as active smokers.|Because they are exposed to high concentrations of toxic and carcinogenic gases that did not pass through the cigarette filter.|exposed to toxic and carcinogenic gases;gases did not pass through the filter
+e*|91|Give reason: Alveoli are numerous and have thin walls.|To provide a large surface area that allows the exchange of gases between the lungs and the blood.|large surface area;exchange of gases with the blood
+e*|93|What happens when carbon monoxide is inhaled by a smoker?|It binds to hemoglobin faster than oxygen, so the amount of oxygen carried in the blood decreases.|binds to hemoglobin;less oxygen in the blood
+e|96|Give reason: Vaping is not less harmful than traditional smoking.|Its high percentage of nicotine causes rapid addiction and may lead to acute heart and nervous system disorders.|high nicotine and rapid addiction;heart and nervous system disorders
+L|Unit 2: Electricity and Magnetism|Lesson 1: Electric Current|108|138
+m*|113|The quantity of charge passing through a cross-section of a conductor in one second is the electric ...|current intensity|resistance|potential difference|power|
+m*|117|The device used to measure electric current intensity is the ...|ammeter|voltmeter|ohmmeter|rheostat|It is connected in series.
+m*|123|The voltmeter is connected in the electric circuit in ...|parallel|series|either way|an open branch|
+m*|114|A charge of 10 C flows through a conductor in 2 s. The current intensity is ...|5 A|20 A|8 A|0.2 A|I = Q ÷ t = 10 ÷ 2
+m*|128|Three identical cells of 1.5 V each are connected in series. The total emf is ...|4.5 V|1.5 V|3 V|0.5 V|In series: 1.5 × 3
+m*|128|Three identical cells of 1.5 V each are connected in parallel. The total emf is ...|1.5 V|4.5 V|3 V|0.5 V|In parallel the emf equals that of one cell.
+m|120|The volt is equivalent to ...|joule/coulomb|coulomb/second|joule × second|volt/ampere|
+m|120|The work done to transfer 300 C is 33300 J. The potential difference is ...|111 V|100 V|11.1 V|333 V|V = W ÷ Q
+m|134|Electric resistance is measured by the ...|ohmmeter|ammeter|voltmeter|compass|
+m|137|The filament of an incandescent light bulb is made of ...|tungsten|copper|aluminum|graphite|Tungsten has high resistivity.
+m|114|The unit of electric charge is the ...|coulomb|ampere|volt|ohm|
+t*|135|The resistance of a conductor increases as its length increases.|1|
+t*|135|The resistance of a conductor increases as its cross-sectional area increases.|0|It decreases (inverse relationship).
+t|125|Direct current changes its value and direction with time.|0|That is alternating current.
+t|115|At constant time, doubling the charge doubles the current intensity.|1|
+t|126|Electromotive force is measured in volts.|1|
+e*|110|Give reason: Metals are good conductors of electricity.|Because they contain an abundance of free electrons that move randomly within them.|abundance of free electrons
+e*|137|What happens to the current when the length of the rheostat wire in the circuit increases?|The resistance increases, so the current intensity decreases.|resistance increases;current intensity decreases
+e*|132|Give reason: The cells of a torch are connected in series.|To obtain a greater electromotive force that is enough to light the lamp.|greater electromotive force
+e|137|Give reason: The filament of a light bulb glows when current passes through it.|Its high electric resistance converts part of the electrical energy into heat in addition to light.|high resistance;electrical energy turns into heat and light

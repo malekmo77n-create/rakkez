@@ -7,6 +7,7 @@ import 'package:pdfx/pdfx.dart';
 
 import '../main.dart';
 import '../models.dart';
+import '../quiz.dart';
 import '../store.dart';
 import '../theme.dart';
 import 'book_screen.dart';
@@ -15,6 +16,7 @@ import 'class_photos_screen.dart';
 import 'exam_night_screen.dart';
 import 'formulas_screen.dart';
 import 'notebook_screen.dart';
+import 'quiz_screen.dart';
 import 'vocab_screen.dart';
 
 class SubjectScreen extends StatefulWidget {
@@ -434,6 +436,32 @@ class _SubjectScreenState extends State<SubjectScreen> {
                 ],
               ),
             ),
+            if (quizSubjects.contains(s.id)) ...[
+              const SizedBox(height: 12),
+              Box(
+                color: s.c,
+                onTap: () =>
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizLessonsScreen(subjectId: s.id))),
+                child: const Row(
+                  children: [
+                    Icon(Icons.fact_check_outlined, color: Colors.white, size: 30),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('امتحانات الدروس',
+                              style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                          Text('أسئلة جاهزة على كل درس، والتصحيح فورًا',
+                              style: TextStyle(color: Colors.white, fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_left, color: Colors.white),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Box(
               onTap: () => _pickDate(exam: true),

@@ -22,6 +22,9 @@ class MainActivity : FlutterActivity() {
     private val requestCode = 4321
     private var pending: MethodChannel.Result? = null
     private var destPath: String? = null
+    private val saveCode = 4322
+    private var pendingSave: MethodChannel.Result? = null
+    private var savePath: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -89,6 +92,24 @@ class MainActivity : FlutterActivity() {
             }
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).setMethodCallHandler { call, result ->
+            if (call.method == "saveFile") {
+                // حفظ النسخة الاحتياطية في المكان اللي المستخدم يختاره
+                pendingSave?.success(false)
+                pendingSave = result
+                savePath = call.argument<String>("path")
+                val save = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    type = "application/octet-stream"
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    putExtra(Intent.EXTRA_TITLE, call.argument<String>("name"))
+                }
+                try {
+                    startActivityForResult(save, saveCode)
+                } catch (e: Exception) {
+                    pendingSave = null
+                    result.error("no_app", e.message, null)
+                }
+                return@setMethodCallHandler
+            }
             if (call.method != "pickPdf") {
                 result.notImplemented()
                 return@setMethodCallHandler
@@ -112,6 +133,10 @@ class MainActivity : FlutterActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == saveCode) {
+            finishSave(resultCode, data?.data)
+            return
+        }
         if (requestCode != this.requestCode) return
         val result = pending ?: return
         pending = null
@@ -135,6 +160,25 @@ class MainActivity : FlutterActivity() {
                 runOnUiThread { result.success(mapOf("path" to out.absolutePath, "name" to name)) }
             } catch (e: Exception) {
                 runOnUiThread { result.error("copy_failed", e.message, null) }
+            }
+        }.start()
+    }
+
+    private fun finishSave(resultCode: Int, uri: Uri?) {
+        val result = pendingSave ?: return
+        pendingSave = null
+        val src = savePath
+        if (resultCode != Activity.RESULT_OK || uri == null || src == null) {
+            result.success(false)
+            return
+        }
+        Thread {
+            try {
+                val out = contentResolver.openOutputStream(uri) ?: throw Exception("مقدرتش أكتب الملف")
+                out.use { o -> File(src).inputStream().use { it.copyTo(o) } }
+                runOnUiThread { result.success(true) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("save_failed", e.message, null) }
             }
         }.start()
     }

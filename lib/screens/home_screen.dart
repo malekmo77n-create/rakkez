@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../main.dart';
 import '../models.dart';
+import '../quiz.dart';
 import '../session_actions.dart';
 import '../store.dart';
 import '../theme.dart';
 import 'exam_night_screen.dart';
+import 'quiz_screen.dart';
 import 'search_screen.dart';
 import 'session_screen.dart';
 import 'settings_screen.dart';
@@ -104,6 +106,8 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 const _ReviewsCard(),
               ],
+              const SizedBox(height: 12),
+              const _QuizCard(),
               const SizedBox(height: 12),
               const _ExamCountdown(),
               const SizedBox(height: 18),
@@ -327,6 +331,47 @@ class _ReviewsCard extends StatelessWidget {
               onTap: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => SessionScreen(reviewId: r.id))),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// امتحن نفسك: أسئلة جاهزة على كل درس.
+class _QuizCard extends StatelessWidget {
+  const _QuizCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Box(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.fact_check_outlined, color: kPrimary),
+              SizedBox(width: 8),
+              Text('امتحن نفسك', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in store.subjects)
+                if (quizSubjects.contains(s.id))
+                  ActionChip(
+                    label: Text(s.name),
+                    labelStyle: TextStyle(color: s.c, fontWeight: FontWeight.w700),
+                    backgroundColor: s.c.withAlpha(25),
+                    side: BorderSide.none,
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => QuizLessonsScreen(subjectId: s.id))),
+                  ),
+            ],
+          ),
         ],
       ),
     );
